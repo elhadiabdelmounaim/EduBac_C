@@ -28,6 +28,17 @@
     --nb-shadow: 0 5px 18px rgba(38, 52, 73, .07);
     --nb-orange: #f39c12;
     --nb-navy: #12306b;
+    /* Cadre (barre du haut, barre latérale, pied de page) : clair et discret. */
+    --frame-bg: #ffffff;
+    --frame-ink: #263449;
+    --frame-muted: #6b778c;
+    --frame-hover: #f1f4f9;
+    --frame-line: #e3e8ef;
+    --frame-search: #f3f5f9;
+    --frame-active-bg: #e8f0fd;
+    --frame-active-ink: #1d4fa3;
+    --frame-footer-bg: #f4f6fb;
+    --frame-brand-accent: #b45309;
 
     --radius-sm: 12px;
     --radius-md: 16px;
@@ -63,4 +74,14 @@ html[data-theme="dark"] {
     --nb-ochre: #f5a524;
     --nb-line: #2b3b5c;
     --nb-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+    --frame-bg: #131c30;
+    --frame-ink: #e8edf7;
+    --frame-muted: #a7b3c9;
+    --frame-hover: rgba(255, 255, 255, .06);
+    --frame-line: #26344f;
+    --frame-search: #1b2740;
+    --frame-active-bg: #1d2c4a;
+    --frame-active-ink: #8ab4ff;
+    --frame-footer-bg: #131c30;
+    --frame-brand-accent: #f5a524;
 }

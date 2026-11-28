@@ -1,7 +1,7 @@
-<nav class="navbar navbar-expand-lg navbar-dark edubac-navbar sticky-top">
+<nav class="navbar navbar-expand-lg navbar-light edubac-navbar sticky-top">
     <div class="container-fluid px-3 px-lg-4">
         {% if user.is_authenticated %}
-        <button class="btn btn-link text-white d-lg-none me-2 p-0 border-0" type="button" id="sidebarToggle" aria-label="Menu">
+        <button class="btn btn-link d-lg-none me-2 p-0 border-0" type="button" id="sidebarToggle" aria-label="Menu">
             <i class="bi bi-list fs-3"></i>
         </button>
         {% endif %}
@@ -17,13 +17,13 @@
 
         {# Liens principaux navbar #}
         <div class="d-none d-lg-flex align-items-center gap-1 ms-3">
-            <a class="nav-link text-white px-2 py-1 rounded-pill" href="{% url 'education:home' %}">
+            <a class="nav-link px-2 py-1 rounded-pill" href="{% url 'education:home' %}">
                 <i class="bi bi-house-door me-1"></i>Accueil
             </a>
-            <a class="nav-link text-white px-2 py-1 rounded-pill" href="{% url 'whiteboard:list' %}">
+            <a class="nav-link px-2 py-1 rounded-pill" href="{% url 'whiteboard:list' %}">
                 <i class="bi bi-easel me-1"></i>Whiteboard
             </a>
-            <a class="nav-link text-white px-2 py-1 rounded-pill" href="{% url 'education:about' %}">
+            <a class="nav-link px-2 py-1 rounded-pill" href="{% url 'education:about' %}">
                 <i class="bi bi-info-circle me-1"></i>À propos
             </a>
         </div>
@@ -46,7 +46,7 @@
         <div class="navbar-actions ms-auto d-flex align-items-center gap-2">
             {# Menu mobile : Accueil / Whiteboard / À propos #}
             <div class="dropdown d-lg-none">
-                <button class="btn btn-link text-white p-2 border-0" type="button" data-bs-toggle="dropdown" aria-label="Menu pages" aria-expanded="false">
+                <button class="btn btn-link p-2 border-0" type="button" data-bs-toggle="dropdown" aria-label="Menu pages" aria-expanded="false">
                     <i class="bi bi-three-dots-vertical fs-5"></i>
                 </button>
                 <ul class="dropdown-menu shadow border-0">
@@ -58,7 +58,7 @@
             </div>
 
             {% if user.is_authenticated %}
-            <button type="button" class="btn btn-link text-white p-2 border-0 d-md-none" id="navSearchToggle"
+            <button type="button" class="btn btn-link p-2 border-0 d-md-none" id="navSearchToggle"
                     aria-controls="navSearchMobile" aria-expanded="false" aria-label="Rechercher">
                 <i class="bi bi-search fs-5" aria-hidden="true"></i>
             </button>
@@ -68,7 +68,7 @@
             </button>
             {% if user.is_authenticated %}
             <div class="dropdown" id="notifDropdown">
-                <button class="btn btn-link text-white position-relative p-2 border-0" type="button"
+                <button class="btn btn-link position-relative p-2 border-0" type="button"
                         data-bs-toggle="dropdown" data-bs-auto-close="outside" id="notifBellBtn" title="Notifications" aria-label="Notifications" aria-expanded="false">
                     <i class="bi bi-bell fs-5"></i>
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill notif-badge d-none" id="notifBadge">0</span>
@@ -93,7 +93,7 @@
             </div>
 
             <div class="dropdown">
-                <button class="btn btn-link text-white d-flex align-items-center gap-2 p-1 px-2 border-0 text-decoration-none"
+                <button class="btn btn-link d-flex align-items-center gap-2 p-1 px-2 border-0 text-decoration-none"
                         type="button" data-bs-toggle="dropdown" aria-label="Menu du compte" aria-expanded="false">
                     <span class="user-avatar">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</span>
                     <span class="d-none d-md-flex flex-column text-start lh-sm">
@@ -113,7 +113,7 @@
                 </ul>
             </div>
             {% else %}
-            <a class="btn btn-sm text-white border border-white border-opacity-50 rounded-pill px-3" href="{% url 'accounts:login' %}">Connexion</a>
+            <a class="btn btn-sm nav-connexion rounded-pill px-3" href="{% url 'accounts:login' %}">Connexion</a>
             <a class="btn btn-accent btn-sm" href="{% url 'accounts:register_choice' %}">Inscription</a>
             {% endif %}
         </div>

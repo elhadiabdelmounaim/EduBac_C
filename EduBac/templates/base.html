@@ -99,6 +99,9 @@
                 document.documentElement.removeAttribute('data-theme');
                 if(icon){icon.className='bi bi-moon-stars';}
             }
+            // Barre d'état du téléphone : même couleur que la barre du haut (--frame-bg).
+            var bar=document.querySelector('meta[name="theme-color"]');
+            if(bar){bar.setAttribute('content',theme==='dark'?'#131c30':'#ffffff');}
             try{localStorage.setItem('edubac-theme',theme);}catch(e){}
         }
         var cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';

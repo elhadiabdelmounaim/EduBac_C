@@ -242,16 +242,6 @@ html[data-theme="dark"] .score-chip.is-low { background: #3a1d1a; color: #f2a39a
   .dash-stat, .dash-stat:hover { transition: none; transform: none; }
 }
 
-/* ---- Barre latérale : élément actif lisible (blanc, texte marine, repère orange) ---- */
-body .edubac-sidebar .sidebar-nav .nav-link.active {
-  background: #ffffff !important;
-  color: #12306b !important;
-  border-left: 3px solid #f39c12;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
-}
-body .edubac-sidebar .sidebar-nav .nav-link.active i { color: #1d4fa3 !important; }
-html[data-theme="dark"] body .edubac-sidebar .sidebar-nav .nav-link.active { background: #1d2c4a !important; color: #e8edf7 !important; }
-html[data-theme="dark"] body .edubac-sidebar .sidebar-nav .nav-link.active i { color: #8ab4ff !important; }
 
 /* ---- Cartes de niveau : pas de mot coupé en plein milieu ---- */
 .level-card h2 { overflow-wrap: normal; word-break: normal; hyphens: auto; }
@@ -329,7 +319,6 @@ html[data-theme="dark"] .btn-outline-secondary { --bs-btn-color: #c3cad6; --bs-b
 html[data-theme="dark"] .btn-outline-danger { --bs-btn-color: #f2a39a; --bs-btn-border-color: #f2a39a; }
 
 /* ---- Contrastes AA en mode sombre ---- */
-html[data-theme="dark"] .edubac-navbar { background: #12306b !important; }
 html[data-theme="dark"] .form-text,
 html[data-theme="dark"] .stat-pill .lbl { color: var(--nb-muted) !important; }
 html[data-theme="dark"] code { color: #f7a8cf; }
@@ -338,3 +327,70 @@ html[data-theme="dark"] .btn-outline-success { --bs-btn-color: #8fd9aa; --bs-btn
 html[data-theme="dark"] .profile-links .is-danger,
 html[data-theme="dark"] .profile-links .is-danger i:first-child { color: #f2a39a; }
 html[data-theme="dark"] .edubac-motion-control { color: #e8edf7; border-color: rgba(232, 237, 247, .5); }
+
+/* =========================================================================
+   Cadre clair : barre du haut, barre latérale et pied de page discrets
+   (couleurs dans tokens.css, --frame-*). Le contenu reste au premier plan ;
+   la couleur EduBac ne marque que l'élément actif. « :root body » : passe devant les
+   anciennes règles du mode sombre (html[data-theme="dark"] …) sans les recopier.
+   ========================================================================= */
+:root body .edubac-navbar {
+  background: var(--frame-bg) !important;
+  border-bottom: 1px solid var(--frame-line) !important;
+  box-shadow: none !important;
+}
+:root body .edubac-navbar .navbar-brand,
+:root body .edubac-navbar .brand-word-etudes,
+:root body .edubac-navbar .nav-link,
+:root body .edubac-navbar .btn-link,
+:root body .edubac-navbar .theme-toggle,
+:root body .edubac-navbar .nav-connexion { color: var(--frame-ink) !important; }
+:root body .edubac-navbar .brand-word-bac { color: var(--frame-brand-accent) !important; }
+:root body .edubac-navbar .brand-subtitle { color: var(--frame-muted) !important; }
+:root body .edubac-navbar .nav-link:hover,
+:root body .edubac-navbar .btn-link:hover { background: var(--frame-hover) !important; color: var(--frame-active-ink) !important; }
+:root body .edubac-navbar .theme-toggle { background: transparent !important; border-color: var(--frame-line) !important; }
+:root body .edubac-navbar .theme-toggle:hover { color: var(--frame-active-ink) !important; }
+:root body .edubac-navbar .nav-connexion { border: 1px solid var(--frame-line) !important; }
+:root body .edubac-navbar .user-avatar { border-color: var(--frame-line); }
+:root body .edubac-navbar :is(.navbar-search, .navbar-search-mobile) .form-control {
+  background: var(--frame-search) !important;
+  color: var(--frame-ink) !important;
+  border: 1px solid var(--frame-line) !important;
+}
+:root body .edubac-navbar :is(.navbar-search, .navbar-search-mobile) .form-control::placeholder { color: var(--frame-muted) !important; }
+:root body .edubac-navbar .search-icon { color: var(--frame-muted) !important; }
+
+:root body .edubac-sidebar {
+  background: var(--frame-bg) !important;
+  border-right: 1px solid var(--frame-line) !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root body .edubac-sidebar .sidebar-nav .nav-link { color: var(--frame-ink) !important; }
+:root body .edubac-sidebar .sidebar-nav .nav-link i { color: var(--frame-muted) !important; }
+:root body .edubac-sidebar .sidebar-nav .nav-link:hover { background: var(--frame-hover) !important; color: var(--frame-ink) !important; }
+:root body .edubac-sidebar .sidebar-nav .nav-section { color: var(--frame-muted) !important; }
+:root body .edubac-sidebar .sidebar-nav .nav-section.is-divider { background: var(--frame-line) !important; }
+:root body .edubac-sidebar .sidebar-nav .nav-link.active {
+  background: var(--frame-active-bg) !important;
+  color: var(--frame-active-ink) !important;
+  border-left: 3px solid var(--frame-active-ink) !important;
+  border-radius: 4px 12px 12px 4px;
+  box-shadow: none !important;
+}
+:root body .edubac-sidebar .sidebar-nav .nav-link.active i { color: var(--frame-active-ink) !important; }
+:root body .edubac-sidebar .sidebar-footer { background: var(--frame-hover) !important; backdrop-filter: none; }
+:root body .edubac-sidebar .sidebar-footer,
+:root body .edubac-sidebar .sidebar-footer * { color: var(--frame-ink) !important; }
+
+:root body .footer {
+  background: var(--frame-footer-bg) !important;
+  border-radius: 0 !important;
+  border-top: 1px solid var(--frame-line) !important;
+}
+:root body .footer, :root body .footer :is(p, span, small, strong, a, li, div) { color: var(--frame-muted) !important; }
+:root body .footer strong { color: var(--frame-ink) !important; }
+:root body .footer a:hover { color: var(--frame-active-ink) !important; }
+:root body .footer button { color: var(--frame-ink) !important; border-color: var(--frame-line) !important; background: transparent !important; }

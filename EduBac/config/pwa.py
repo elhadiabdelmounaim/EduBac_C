@@ -14,7 +14,8 @@ from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.views.decorators.http import require_GET
 
-THEME_COLOR = '#12306b'       # barre EduBac (--nb-teal)
+THEME_COLOR = '#ffffff'       # barre du haut EduBac (--frame-bg)
+ACCENT_COLOR = '#1d4fa3'      # boutons de la page hors ligne (--nb-teal)
 BACKGROUND_COLOR = '#f4f6fb'  # fond des pages (--nb-paper)
 # Écran de lancement du système (Android) : même fond que l'écran de chargement
 # EduBac (/bienvenue/), qui prend le relais dès que la page s'affiche.
@@ -95,7 +96,7 @@ def service_worker(request):
 def offline(request):
     """Page publique, sans donnée personnelle : la seule page HTML mise en cache."""
     response = render(request, 'pwa/offline.html', {
-        'theme_color': THEME_COLOR,
+        'theme_color': ACCENT_COLOR,
         'background_color': BACKGROUND_COLOR,
     })
     response['Cache-Control'] = 'public, max-age=86400'

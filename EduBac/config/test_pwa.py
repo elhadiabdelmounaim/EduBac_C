@@ -22,7 +22,7 @@ class ProgressiveWebAppTests(TestCase):
         # L'application s'ouvre directement sur l'écran de chargement EduBac.
         self.assertEqual(data['start_url'], '/bienvenue/')
         self.assertEqual(data['scope'], '/')
-        self.assertEqual(data['theme_color'], '#12306b')
+        self.assertEqual(data['theme_color'], '#ffffff')
         self.assertEqual(data['background_color'], '#f7f9fc')
         purposes = {(icon['sizes'], icon['purpose']) for icon in data['icons']}
         for size in ('192x192', '512x512'):
@@ -80,7 +80,7 @@ class ProgressiveWebAppTests(TestCase):
 
     def test_every_page_links_the_manifest_ios_tags_and_install_entry(self):
         page = self.client.get('/compte/connexion/')
-        for marker in ('rel="manifest" href="/manifest.webmanifest"', 'name="theme-color" content="#12306b"',
+        for marker in ('rel="manifest" href="/manifest.webmanifest"', 'name="theme-color" content="#ffffff"',
                        'rel="apple-touch-icon"', 'apple-mobile-web-app-capable', 'apple-touch-startup-image',
                        'data-pwa-install', 'id="pwaBanner"', '/static/js/pwa.js'):
             self.assertContains(page, marker)

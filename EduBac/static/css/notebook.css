@@ -31,11 +31,6 @@ a:hover { color: var(--nb-ochre); }
 .text-danger { color: #b34135 !important; }
 
 /* Consistent study-room navigation and information hierarchy. */
-.edubac-navbar {
-    background: #12306b !important;
-    border-bottom: 3px solid #f39c12 !important;
-    box-shadow: 0 3px 14px rgba(38, 52, 73, .12) !important;
-}
 .edubac-navbar .navbar-brand { min-width: 0; }
 .brand-logo { flex: 0 0 auto; object-fit: contain; }
 .brand-text { min-width: 0; }
@@ -57,25 +52,6 @@ a:hover { color: var(--nb-ochre); }
 .theme-toggle {
     color: #ffffff !important;
     border-color: rgba(255,255,255,.3) !important;
-}
-.edubac-sidebar {
-    background: #12306b !important;
-    border-right: 1px solid rgba(255,255,255,.12) !important;
-    box-shadow: 4px 0 18px rgba(38,52,73,.1) !important;
-}
-.sidebar-nav .nav-link.active {
-    background: #ffffff !important;
-    color: #12306b !important;
-    border-left: 3px solid #f39c12;
-    border-radius: 4px 12px 12px 4px;
-    box-shadow: none !important;
-}
-.sidebar-nav .nav-link.active i { color: var(--nb-teal) !important; }
-.sidebar-footer { background: rgba(255,255,255,.09) !important; }
-.footer {
-    background: #12306b !important;
-    border-radius: 0 !important;
-    border-top: 3px solid var(--nb-ochre);
 }
 
 /* Paper panels: restrained borders and a small notebook-margin accent. */
@@ -200,11 +176,6 @@ input[type="number"], textarea, select {
 .about-page .about-line, .about-page .about-path, .about-page .about-list li { border-color: var(--nb-line); }
 
 /* Chat keeps its two-pane geometry and message states; only its visual palette changes. */
-body:has(.chat-app) .edubac-sidebar { background: #12306b !important; }
-body:has(.chat-app) .sidebar-nav .nav-link.active {
-    background: #f4f6fb !important; color: #263449 !important;
-    border-left: 3px solid var(--nb-ochre); box-shadow: none !important;
-}
 /* Messagerie : palette et composants dans chat.css / chat-voice.css. */
 
 /* Workspace chrome only. Never style the canvas, its drawing layer or math metrics. */
@@ -269,10 +240,6 @@ html[data-theme="dark"] .qb-preview-q { background: rgba(255,255,255,.07); }
 /* Preserve mathematical font metrics and all chart/drawing labels. */
 html[data-theme="dark"] body,
 html[data-theme="dark"] body.has-sidebar { background: var(--nb-paper) !important; color: var(--nb-ink); }
-html[data-theme="dark"] .edubac-navbar {
-    background: #1d4fa3 !important;
-    border-bottom-color: var(--nb-ochre) !important;
-}
 html[data-theme="dark"] .btn-edubac,
 html[data-theme="dark"] .btn-primary,
 html[data-theme="dark"] .bg-edubac,
@@ -294,8 +261,6 @@ html[data-theme="dark"] .math-quote { background: #1d4fa3 !important; }
 html[data-theme="dark"] .text-success { color: #9bd6ad !important; }
 html[data-theme="dark"] .text-warning { color: #f5a524 !important; }
 html[data-theme="dark"] .text-danger { color: #f0b1a8 !important; }
-html[data-theme="dark"] .edubac-sidebar { background: #0e1a33 !important; }
-html[data-theme="dark"] .footer { background: #0e1a33 !important; }
 html[data-theme="dark"] .card,
 html[data-theme="dark"] .stat-pill,
 html[data-theme="dark"] .auth-card,
