@@ -5,7 +5,7 @@ from itertools import groupby
 
 from django.contrib import messages
 from django.db import transaction
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -15,7 +15,7 @@ from accounts.decorators import login_required_simple, teacher_required
 
 from . import acces
 from .models import Devoir, FichierDevoir, FichierRendu, RenduDevoir
-from .services import (EN_LIGNE, ErreurDevoir, ajouter_fichiers, enregistrer_rendu, lire_date,
+from .services import (EN_LIGNE, TAILLE_MAX, ErreurDevoir, ajouter_fichiers, enregistrer_rendu, lire_date,
                        notifier_correction, notifier_nouveau_devoir, notifier_ouverture, notifier_rendu,
                        supprimer_fichier, taches_periodiques, verifier_fichiers)
 
@@ -500,3 +500,52 @@ def _notifier_annotation(page):
         link=reverse('devoirs:detail', args=[rendu.devoir_id]) + '#mon-travail',
         group_key=f'devoir_annotation:{rendu.pk}', send_email=False,
     )
+
+
+@teacher_required
+@require_POST
+def depuis_tableau(request):
+    """Publie en devoir le PDF fabriqué par le tableau mathématique (exercice à trous, correction…).
+
+    Réponse JSON : {"url": page du devoir, "message"} ou {"error"} avec un code 400.
+    """
+    user = request.edubac_user
+    classes = list(acces.classes_gerees(user))
+    cochees = {c for c in request.POST.getlist('classes') if c.isdecimal()}
+    envoi = request.FILES.get('fichier')
+    try:
+        titre = request.POST.get('titre', '').strip()
+        if not titre:
+            raise ErreurDevoir('Donnez un titre au devoir.')
+        choisies = [c for c in classes if str(c.pk) in cochees]
+        if not choisies:
+            raise ErreurDevoir('Choisissez au moins une classe.')
+        date_limite = lire_date(request.POST.get('date_limite'), 'La date limite')
+        ouverture_le = lire_date(request.POST.get('ouverture_le'), 'La date d’ouverture')
+        if envoi is None or not envoi.size:
+            raise ErreurDevoir('Le PDF du tableau n’a pas été reçu.')
+        if envoi.size > TAILLE_MAX:
+            raise ErreurDevoir(f'Le PDF dépasse {TAILLE_MAX // (1024 * 1024)} Mo : retirez des pages.')
+        if envoi.read(5) != b'%PDF-':
+            raise ErreurDevoir('Le fichier reçu n’est pas un PDF.')
+        envoi.seek(0)
+        nom = ' '.join(''.join(' ' if ch in '\\/:*?"<>|' else ch for ch in titre).split())[:120] or 'tableau'
+        envoi.name = f'{nom}.pdf'
+        verrouille = request.POST.get('verrouille') == '1'
+        with transaction.atomic():
+            devoir = Devoir.objects.create(
+                teacher=user, titre=titre[:200], consigne=request.POST.get('consigne', '').strip(),
+                date_limite=date_limite, rendu_en_ligne=request.POST.get('rendu_en_ligne') == '1',
+            )
+            devoir.classes.set(choisies)
+            ajouter_fichiers(devoir, [envoi], verrouille=verrouille, ouverture_le=ouverture_le)
+            eleves = list(acces.eleves_des_classes(choisies))
+            transaction.on_commit(lambda: notifier_nouveau_devoir(devoir, eleves))
+    except ErreurDevoir as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    noms = ', '.join(c.name for c in choisies)
+    pluriel = 's' if len(eleves) > 1 else ''
+    return JsonResponse({
+        'url': reverse('devoirs:detail', args=[devoir.pk]),
+        'message': f'Devoir « {devoir.titre} » publié pour {noms} ({len(eleves)} élève{pluriel} prévenu{pluriel}).',
+    }, status=201)

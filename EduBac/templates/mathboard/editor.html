@@ -19,15 +19,17 @@
       {% if config.aiEnabled %}<button type="button" class="mb-btn" id="mbAiBtn"><i class="bi bi-stars" aria-hidden="true"></i><span>Assistant IA</span></button>{% endif %}
       <button type="button" class="mb-btn" id="mbVersionsBtn"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Versions</span></button>
       <button type="button" class="mb-btn" id="mbShareBtn" data-needs="manage"><i class="bi bi-share" aria-hidden="true"></i><span>Partager</span></button>
+      {% if config.devoirClasses %}<button type="button" class="mb-btn" id="mbSendBtn" title="Publier ce tableau en PDF comme devoir pour une ou plusieurs classes"><i class="bi bi-send" aria-hidden="true"></i><span>Envoyer</span></button>{% endif %}
       <div class="dropdown">
         <button type="button" class="mb-btn" id="mbExportBtn" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-box-arrow-up" aria-hidden="true"></i><span>Exporter</span></button>
         <ul class="dropdown-menu dropdown-menu-end">
           <li><button class="dropdown-item" type="button" data-export="png">Image PNG (page)</button></li>
           <li><button class="dropdown-item" type="button" data-export="svg">Image SVG (page)</button></li>
-          <li><button class="dropdown-item" type="button" data-export="pdf">PDF (toutes les pages)</button></li>
+          <li><button class="dropdown-item" type="button" data-export="pdf">Fichier PDF (toutes les pages)</button></li>
           <li><a class="dropdown-item" href="{% url 'mathboard:api_export' document.pk %}" download>Fichier EduBac (.json)</a></li>
           <li data-needs="edit"><hr class="dropdown-divider"></li>
           <li data-needs="edit"><button class="dropdown-item" type="button" id="mbImportImage">Importer une image…</button></li>
+          <li data-needs="edit"><button class="dropdown-item" type="button" id="mbImportPdf">Importer un PDF (écrire dessus)…</button></li>
         </ul>
       </div>
     </div>
@@ -146,6 +148,7 @@
   </footer>
   <div id="mbToast" class="mb-toast" role="status" aria-live="polite" hidden></div>
   <input type="file" id="mbImageFile" accept="image/png,image/jpeg,image/webp" hidden>
+  <input type="file" id="mbPdfFile" accept="application/pdf,.pdf" hidden>
 </div>
 
 {# ---------- Formule (MathLive) et calcul (SymPy) ---------- #}
@@ -356,6 +359,57 @@
   </form>
 </dialog>
 
+{# ---------- Importer un PDF ---------- #}
+<dialog id="mbPdfDialog" class="mb-dialog mb-dialog-wide" aria-labelledby="mbPdfTitle">
+  <form method="dialog" class="mb-dialog-body">
+    <h2 id="mbPdfTitle">Importer un PDF</h2>
+    <p class="mb-muted small mb-0">Chaque page choisie devient une page du tableau, posée sous votre écriture : elle ne bouge pas et ne s’efface pas.</p>
+    <div class="mb-row">
+      <strong id="mbPdfName"></strong>
+      <button type="button" class="mb-btn" id="mbPdfAll">Tout cocher</button>
+      <button type="button" class="mb-btn" id="mbPdfNone">Tout décocher</button>
+    </div>
+    <div id="mbPdfPages" class="mb-pdf-pages" role="group" aria-label="Pages à importer"></div>
+    <p id="mbPdfStatus" class="mb-muted" role="status"></p>
+    <div class="mb-dialog-foot">
+      <button class="mb-btn" value="close" id="mbPdfCancel">Annuler</button>
+      <button type="button" class="mb-btn mb-btn-primary" id="mbPdfImport" disabled>Importer</button>
+    </div>
+  </form>
+</dialog>
+
+{% if config.devoirClasses %}
+{# ---------- Envoyer en devoir ---------- #}
+<dialog id="mbSendDialog" class="mb-dialog" aria-labelledby="mbSendTitle">
+  <form method="dialog" class="mb-dialog-body" id="mbSendForm">
+    <h2 id="mbSendTitle">Envoyer aux élèves</h2>
+    <p class="mb-muted small mb-0">Le tableau (toutes ses pages, avec ce que vous avez écrit) devient un fichier PDF joint à un nouveau devoir. Les élèves sont prévenus.</p>
+    <label class="small">Titre du devoir
+      <input id="mbSendTitre" class="form-control form-control-sm" maxlength="200" required></label>
+    <label class="small">Consigne <span class="mb-muted">(facultatif)</span>
+      <textarea id="mbSendConsigne" class="form-control form-control-sm" rows="2" placeholder="Ex. : Complétez les pointillés."></textarea></label>
+    <fieldset class="mb-send-classes">
+      <legend class="small fw-semibold">Classes</legend>
+      <div id="mbSendClasses"></div>
+    </fieldset>
+    <div class="mb-grid2">
+      <label class="small">À rendre le <span class="mb-muted">(facultatif)</span>
+        <input type="datetime-local" id="mbSendDate" class="form-control form-control-sm"></label>
+      <label class="small mb-send-check"><input type="checkbox" id="mbSendRendu" checked> Les élèves déposent leur travail dans EduBac</label>
+      <label class="small mb-span2 mb-send-check"><input type="checkbox" id="mbSendVerrou"> Correction : fichier verrouillé (les élèves voient son nom, pas son contenu)</label>
+      <label class="small" id="mbSendOuvertureRow" hidden>Ouverture automatique le <span class="mb-muted">(facultatif)</span>
+        <input type="datetime-local" id="mbSendOuverture" class="form-control form-control-sm"></label>
+    </div>
+    <p class="mb-muted small mb-0">Pour que chaque élève complète l’exercice <em>directement sur le tableau</em> et vous le rende : <button type="button" class="mb-send-lien" id="mbSendToShare">Partager → Travail à rendre</button>.</p>
+    <p id="mbSendStatus" class="mb-muted" role="status"></p>
+    <div class="mb-dialog-foot">
+      <button class="mb-btn" value="close">Fermer</button>
+      <button type="button" class="mb-btn mb-btn-primary" id="mbSendGo"><i class="bi bi-send" aria-hidden="true"></i> Publier le devoir</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+
 {{ config|json_script:"mbConfig" }}
 {% endblock %}
 {% block extra_js %}
@@ -377,4 +431,5 @@
 <script src="{% asset 'mathboard/mb-panels.js' %}"></script>
 <script src="{% asset 'mathboard/mb-class.js' %}"></script>
 <script src="{% asset 'mathboard/mb-ink.js' %}"></script>
+<script src="{% asset 'mathboard/mb-pdf.js' %}"></script>
 {% endblock %}

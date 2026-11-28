@@ -471,17 +471,7 @@
       var url = URL.createObjectURL(new Blob([board.exportImage('svg')], { type: 'image/svg+xml' }));
       download(title + '.svg', url); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
     } else if (kind === 'pdf') {
-      var win = root.open('', '_blank');
-      if (!win) { UI.toast('Autorisez les fenêtres pour exporter en PDF.', 'error'); return; }
-      win.document.write('<p style="font-family:sans-serif">Préparation du PDF…</p>');
-      board.pageImages().then(function (images) {
-        win.document.open();
-        win.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>' + esc($('mbTitle').value) +
-          '</title><style>@page{margin:12mm}body{margin:0}img{display:block;max-width:100%;max-height:96vh;margin:0 auto;page-break-after:always}</style></head><body>' +
-          images.map(function (src) { return '<img src="' + src + '" alt="">'; }).join('') + '</body></html>');
-        win.document.close();
-        setTimeout(function () { win.focus(); win.print(); }, 400);
-      });
+      MB.Pdf.download();           // vrai fichier PDF (mb-pdf.js)
     }
   }
   function importImage(file) {

@@ -87,8 +87,9 @@ class Command(BaseCommand):
 
     def _orphans(self, dry_run):
         used = set()
-        for content in WhiteboardPage.objects.values_list('content', flat=True).iterator():
+        for content, image in WhiteboardPage.objects.values_list('content', 'background_image').iterator():
             used.update(referenced_names(json.dumps(content)))
+            used.update(referenced_names(json.dumps(image)))
         for data in WhiteboardSnapshot.objects.values_list('data', flat=True).iterator():
             used.update(referenced_names(json.dumps(data)))
         removed = 0

@@ -100,6 +100,9 @@ class WhiteboardPage(models.Model):
     position = models.PositiveIntegerField(default=0)
     title = models.CharField(max_length=200, blank=True)
     background = models.CharField(max_length=10, choices=BACKGROUNDS, default='blank')
+    # Page d'un PDF importé, posée sous l'écriture : {"src": adresse, "width": …, "height": …}
+    # en coordonnées de scène, coin haut gauche en (0, 0). Ni déplaçable ni effaçable.
+    background_image = models.JSONField(default=dict, blank=True)
     # {identifiant d'objet: objet} — état courant matérialisé de la page.
     content = models.JSONField(default=dict, blank=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -6,6 +6,7 @@ Une opération (envoyée par le client) :
     {"op_id": "…", "kind": "object.delete", "page": "<uid>", "id": "<objet>"}
     {"op_id": "…", "kind": "page.add", "page": {"uid": "…", "title": "…", "background": "grid"}, "index": 2}
     {"op_id": "…", "kind": "page.update", "page": "<uid>", "props": {"title": "…", "background": "axes"}}
+    (page.add et page.update acceptent aussi "background_image" : page de PDF posée sous l'écriture)
     {"op_id": "…", "kind": "page.move", "page": "<uid>", "index": 0}
     {"op_id": "…", "kind": "page.delete", "page": "<uid>"}
 
@@ -37,7 +38,7 @@ OBJECT_TYPES = {
     # EduBac : expression mathématique (MathLive/MathJax), figure JSXGraph, tableaux.
     'math', 'geometry', 'arrow', 'vartable', 'signtable',
 }
-PAGE_PROPS = {'title', 'background'}
+PAGE_PROPS = {'title', 'background', 'background_image'}
 MAX_OPS_PER_BATCH = 200
 MAX_OBJECT_BYTES = 300 * 1024
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
@@ -86,6 +87,25 @@ def _check_object(obj):
         raise OpError('invalid', 'Commande LaTeX non autorisée.')
 
 
+def check_background_image(value):
+    """Page de PDF sous l'écriture : {} ou {"src", "width", "height"} (rien d'autre)."""
+    if value in (None, {}):
+        return {}
+    if not isinstance(value, dict) or set(value) != {'src', 'width', 'height'}:
+        raise OpError('invalid', 'Fond de page invalide.')
+    src = str(value['src'])
+    if len(src) > MAX_IMAGE_BYTES or not IMAGE_SRC_RE.match(src):
+        raise OpError('invalid', 'Image de fond invalide : PNG, JPEG ou WebP uniquement.')
+    size = []
+    for key in ('width', 'height'):
+        number = value[key]
+        if isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number) \
+                or not 1 <= number <= 20000:
+            raise OpError('invalid', 'Dimensions du fond invalides.')
+        size.append(round(float(number), 2))
+    return {'src': src, 'width': size[0], 'height': size[1]}
+
+
 def _require_id(value, what):
     if not isinstance(value, str) or not ID_RE.match(value):
         raise OpError('invalid', f'Identifiant de {what} invalide.')
@@ -94,7 +114,7 @@ def _require_id(value, what):
 
 def page_state(page):
     return {'uid': page.uid, 'title': page.title, 'background': page.background,
-            'position': page.position, 'objects': page.content}
+            'background_image': page.background_image or {}, 'position': page.position, 'objects': page.content}
 
 
 def document_state(document):
@@ -199,14 +219,17 @@ class _Batch:
         background = data.get('background', 'blank')
         if background not in dict(WhiteboardPage.BACKGROUNDS):
             raise OpError('invalid', 'Fond de page invalide.')
+        image = check_background_image(data.get('background_image'))
         title = str(data.get('title', ''))[:200]
         index = op.get('index', len(self.pages))
         index = max(0, min(len(self.pages), index if isinstance(index, int) else len(self.pages)))
-        page = WhiteboardPage(document=self.document, uid=uid, title=title, background=background, content={})
+        page = WhiteboardPage(document=self.document, uid=uid, title=title, background=background,
+                              background_image=image, content={})
         self.pages.insert(index, page)
         self.created.append(page)
         self.renumber()
-        return {'page': {'uid': uid, 'title': title, 'background': background}, 'index': index}, uid, ''
+        return {'page': {'uid': uid, 'title': title, 'background': background, 'background_image': image},
+                'index': index}, uid, ''
 
     def page_update(self, op, revision):
         self.need('manage')
@@ -218,10 +241,13 @@ class _Batch:
             raise OpError('invalid', 'Fond de page invalide.')
         if 'title' in props:
             page.title = str(props['title'])[:200]
+        if 'background_image' in props:
+            page.background_image = check_background_image(props['background_image'])
         if 'background' in props:
             page.background = props['background']
         self.changed[id(page)] = page
-        return {'page': page.uid, 'props': {'title': page.title, 'background': page.background}}, page.uid, ''
+        return {'page': page.uid, 'props': {'title': page.title, 'background': page.background,
+                                            'background_image': page.background_image or {}}}, page.uid, ''
 
     def page_move(self, op, revision):
         self.need('manage')
@@ -313,7 +339,8 @@ def apply_operations(document, user, ops, client_id=''):
             created = {id(p) for p in batch.created}
             for page in batch.changed.values():
                 if id(page) not in created:
-                    page.save(update_fields=('content', 'title', 'background', 'position', 'updated_at'))
+                    page.save(update_fields=('content', 'title', 'background', 'background_image', 'position',
+                                            'updated_at'))
             WhiteboardOperation.objects.bulk_create(records)
             document.revision = revision
             document.save(update_fields=('revision', 'updated_at'))
@@ -394,7 +421,8 @@ def restore_snapshot(document, snapshot, user):
         for index, page in enumerate(pages):
             WhiteboardPage.objects.create(
                 document=document, uid=page['uid'], position=index, title=page.get('title', ''),
-                background=page.get('background', 'blank'), content=page.get('objects') or {})
+                background=page.get('background', 'blank'), background_image=page.get('background_image') or {},
+                content=page.get('objects') or {})
         if not pages:
             WhiteboardPage.objects.create(document=document, uid='page-1', position=0)
         document.revision += 1

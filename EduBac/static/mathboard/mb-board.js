@@ -121,7 +121,9 @@
       .then(function (state) {
         self.access = state.access;
         self.documentInfo = state.document;
-        self.pages = state.pages.map(function (p) { return { uid: p.uid, title: p.title, background: p.background, objects: p.objects }; });
+        self.pages = state.pages.map(function (p) {
+          return { uid: p.uid, title: p.title, background: p.background, background_image: p.background_image || {}, objects: p.objects };
+        });
         // Les modifications locales encore en attente sont rejouées sur l'état reçu.
         self.sync.setRevision(state.revision);
         self.sync.pending().forEach(function (op) { self._applyToMirror(op); });
@@ -175,7 +177,8 @@
       case 'page.add':
         if (!this.page(op.page.uid)) {
           var index = typeof op.index === 'number' ? op.index : this.pages.length;
-          this.pages.splice(index, 0, { uid: op.page.uid, title: op.page.title || '', background: op.page.background || 'blank', objects: {} });
+          this.pages.splice(index, 0, { uid: op.page.uid, title: op.page.title || '', background: op.page.background || 'blank',
+            background_image: op.page.background_image || {}, objects: {} });
         }
         break;
       case 'page.update':
@@ -478,6 +481,28 @@
     this._applyToMirror(op);
     this.sync.submit([op]);
     return this.showPage(pageUid);
+  };
+  /* Pages de PDF (mb-pdf.js) : [{src, width, height, title}] insérées après la page affichée. */
+  Board.prototype.addImagePages = function (list) {
+    var index = this.pages.indexOf(this.page()) + 1, self = this, first = null;
+    var ops = list.map(function (item, i) {
+      var pageUid = uid('p');
+      first = first || pageUid;
+      return { kind: 'page.add', index: index + i, page: { uid: pageUid, title: item.title || '', background: 'blank',
+        background_image: { src: item.src, width: item.width, height: item.height } } };
+    });
+    ops.forEach(function (op) { self._applyToMirror(op); });
+    this.sync.submit(ops);
+    return this.showPage(first).then(function () { self.fitPageWidth(); });
+  };
+  /* Page de PDF : toute la largeur de la page visible, depuis le haut. */
+  Board.prototype.fitPageWidth = function () {
+    var page = this.page(), image = page && page.background_image;
+    if (!image || !image.src) return;
+    var zoom = Math.min(4, Math.max(0.1, (this.canvas.width - 32) / image.width));
+    this.canvas.setViewportTransform([zoom, 0, 0, zoom, (this.canvas.width - image.width * zoom) / 2, 16]);
+    this.ui.zoom(zoom);
+    this.canvas.requestRenderAll();
   };
   Board.prototype.pageOp = function (op) {
     op.page = op.page || this.pageUid;
@@ -902,8 +927,12 @@
   };
 
   Board.prototype.bounds = function (objects) {
-    objects = objects || this.canvas.getObjects();
     var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    var page = this.page(), image = page && page.background_image;
+    if (!objects && image && image.src) {   // page de PDF : toujours en entier (export, « Tout afficher »)
+      minX = 0; minY = 0; maxX = image.width; maxY = image.height;
+    }
+    objects = objects || this.canvas.getObjects();
     objects.forEach(function (o) {
       var r = o.getBoundingRect ? o.getBoundingRect(true, true) : null;
       if (!r) return;
@@ -947,34 +976,77 @@
     canvas._renderBackground = function (ctx) {
       original(ctx);
       var page = self.page();
-      if (!page || page.background === 'blank') return;
-      var v = canvas.viewportTransform, zoom = v[0];
-      var step = GRID; while (step * zoom < 14) step *= 5;
-      var left = -v[4] / zoom, top = -v[5] / zoom, right = left + canvas.width / zoom, bottom = top + canvas.height / zoom;
-      ctx.save();
-      ctx.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
-      ctx.lineWidth = 1 / zoom;
-      var x, y;
-      if (page.background === 'dots') {
-        ctx.fillStyle = '#c3cad4';
-        for (x = Math.floor(left / step) * step; x < right; x += step)
-          for (y = Math.floor(top / step) * step; y < bottom; y += step) { ctx.fillRect(x - 1 / zoom, y - 1 / zoom, 2 / zoom, 2 / zoom); }
-      } else {
-        ctx.strokeStyle = '#e3e8ef';
-        ctx.beginPath();
-        if (page.background !== 'lines') for (x = Math.floor(left / step) * step; x < right; x += step) { ctx.moveTo(x, top); ctx.lineTo(x, bottom); }
-        for (y = Math.floor(top / step) * step; y < bottom; y += step) { ctx.moveTo(left, y); ctx.lineTo(right, y); }
-        ctx.stroke();
-      }
-      if (page.background === 'axes') {
-        ctx.strokeStyle = '#495057'; ctx.lineWidth = 1.5 / zoom;
-        ctx.beginPath(); ctx.moveTo(left, 0); ctx.lineTo(right, 0); ctx.moveTo(0, top); ctx.lineTo(0, bottom); ctx.stroke();
-        ctx.fillStyle = '#495057'; ctx.font = (12 / zoom) + 'px system-ui, sans-serif';
-        for (x = Math.floor(left / step) * step; x < right; x += step) if (x) ctx.fillText(String(x / GRID).replace('.', ','), x + 3 / zoom, 14 / zoom);
-        for (y = Math.floor(top / step) * step; y < bottom; y += step) if (y) ctx.fillText(String(-y / GRID).replace('.', ','), 4 / zoom, y - 3 / zoom);
-      }
-      ctx.restore();
+      if (!page) return;
+      self._renderGrid(ctx, page);
+      self._renderPageImage(ctx, page);
     };
+  };
+
+  /* Image de la page de PDF, chargée une fois puis gardée (le rendu est synchrone). */
+  Board.prototype._pageImage = function (src) {
+    var cache = this._pageImages = this._pageImages || {}, self = this;
+    if (!cache[src]) {
+      var img = new Image();
+      cache[src] = img;
+      img.onload = function () { img.mbReady = true; self.canvas.requestRenderAll(); if (self._waitImages) self._waitImages(); };
+      img.onerror = function () { img.mbFailed = true; if (self._waitImages) self._waitImages(); };
+      img.src = src;
+    }
+    return cache[src];
+  };
+  /* Promesse résolue quand l'image de fond de la page affichée est prête (export). */
+  Board.prototype.pageImageReady = function () {
+    var page = this.page(), image = page && page.background_image, self = this;
+    if (!image || !image.src) return Promise.resolve();
+    var img = this._pageImage(image.src);
+    if (img.mbReady || img.mbFailed) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var before = self._waitImages;
+      self._waitImages = function () { if (before) before(); if (img.mbReady || img.mbFailed) resolve(); };
+    });
+  };
+  Board.prototype._renderPageImage = function (ctx, page) {
+    var image = page.background_image;
+    if (!image || !image.src) return;
+    var img = this._pageImage(image.src), v = this.canvas.viewportTransform;
+    ctx.save();
+    ctx.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
+    if (img.mbReady) ctx.drawImage(img, 0, 0, image.width, image.height);
+    else { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, image.width, image.height); }
+    ctx.strokeStyle = '#c9d1dc'; ctx.lineWidth = 1 / v[0];
+    ctx.strokeRect(0, 0, image.width, image.height);
+    ctx.restore();
+  };
+
+  Board.prototype._renderGrid = function (ctx, page) {
+    var canvas = this.canvas;
+    if (page.background === 'blank') return;
+    var v = canvas.viewportTransform, zoom = v[0];
+    var step = GRID; while (step * zoom < 14) step *= 5;
+    var left = -v[4] / zoom, top = -v[5] / zoom, right = left + canvas.width / zoom, bottom = top + canvas.height / zoom;
+    ctx.save();
+    ctx.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
+    ctx.lineWidth = 1 / zoom;
+    var x, y;
+    if (page.background === 'dots') {
+      ctx.fillStyle = '#c3cad4';
+      for (x = Math.floor(left / step) * step; x < right; x += step)
+        for (y = Math.floor(top / step) * step; y < bottom; y += step) { ctx.fillRect(x - 1 / zoom, y - 1 / zoom, 2 / zoom, 2 / zoom); }
+    } else {
+      ctx.strokeStyle = '#e3e8ef';
+      ctx.beginPath();
+      if (page.background !== 'lines') for (x = Math.floor(left / step) * step; x < right; x += step) { ctx.moveTo(x, top); ctx.lineTo(x, bottom); }
+      for (y = Math.floor(top / step) * step; y < bottom; y += step) { ctx.moveTo(left, y); ctx.lineTo(right, y); }
+      ctx.stroke();
+    }
+    if (page.background === 'axes') {
+      ctx.strokeStyle = '#495057'; ctx.lineWidth = 1.5 / zoom;
+      ctx.beginPath(); ctx.moveTo(left, 0); ctx.lineTo(right, 0); ctx.moveTo(0, top); ctx.lineTo(0, bottom); ctx.stroke();
+      ctx.fillStyle = '#495057'; ctx.font = (12 / zoom) + 'px system-ui, sans-serif';
+      for (x = Math.floor(left / step) * step; x < right; x += step) if (x) ctx.fillText(String(x / GRID).replace('.', ','), x + 3 / zoom, 14 / zoom);
+      for (y = Math.floor(top / step) * step; y < bottom; y += step) if (y) ctx.fillText(String(-y / GRID).replace('.', ','), 4 / zoom, y - 3 / zoom);
+    }
+    ctx.restore();
   };
 
   /* =================== Clavier =================== */
@@ -1022,22 +1094,30 @@
 
   /* =================== Export =================== */
   Board.prototype.exportImage = function (format) {
-    var c = this.canvas, b = this.bounds(), margin = 24;
+    var c = this.canvas, b = this.bounds(), page = this.page();
+    // Page de PDF sans écriture qui déborde : la page exacte, sans marge.
+    var image = page && page.background_image, margin = 24;
+    if (image && image.src && b.left >= 0 && b.top >= 0 && b.width <= image.width && b.height <= image.height) margin = 0;
     var saved = c.viewportTransform.slice(), w = c.width, h = c.height;
     c.discardActiveObject();
     c.setViewportTransform([1, 0, 0, 1, -b.left + margin, -b.top + margin]);
     c.setDimensions({ width: b.width + 2 * margin, height: b.height + 2 * margin });
-    var out = format === 'svg' ? c.toSVG() : c.toDataURL({ format: 'png', multiplier: 2 });
+    // JPEG (fichier PDF) : au plus 2400 pixels de côté, pour un fichier léger.
+    var multiplier = format === 'jpeg' ? Math.min(2, 2400 / Math.max(b.width + 2 * margin, b.height + 2 * margin)) : 2;
+    var out = format === 'svg' ? c.toSVG()
+      : c.toDataURL({ format: format === 'jpeg' ? 'jpeg' : 'png', quality: 0.88, multiplier: multiplier });
     c.setDimensions({ width: w, height: h });
     c.setViewportTransform(saved);
     c.requestRenderAll();
     return out;
   };
 
-  Board.prototype.pageImages = function () {
+  Board.prototype.pageImages = function (format) {
     var self = this, current = this.pageUid, images = [];
     return this.pages.reduce(function (chain, page) {
-      return chain.then(function () { return self.showPage(page.uid); }).then(function () { images.push(self.exportImage('png')); });
+      return chain.then(function () { return self.showPage(page.uid); })
+        .then(function () { return self.pageImageReady(); })
+        .then(function () { images.push(self.exportImage(format || 'png')); });
     }, Promise.resolve()).then(function () { return self.showPage(current); }).then(function () { return images; });
   };
 

@@ -452,3 +452,62 @@ class AnnotationTests(BaseDevoirs):
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(reverse('devoirs:supprimer', args=[self.devoir.pk]))
         self.assertFalse(any(c.exists() for c in chemins))
+
+
+class DepuisTableauTests(BaseDevoirs):
+    """« Envoyer » du tableau mathématique : le PDF du tableau devient un nouveau devoir."""
+
+    def envoyer(self, user=None, **extra):
+        self.connecter(user or self.prof)
+        data = {'titre': 'Limites : exercice à trous', 'consigne': 'Complétez les pointillés.',
+                'classes': [self.a.pk, self.b.pk], 'rendu_en_ligne': '1',
+                'fichier': pdf('tableau.pdf', b'%PDF-1.4 tableau')}
+        data.update(extra)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(reverse('devoirs:depuis_tableau'), data, HTTP_ACCEPT='application/json')
+
+    def test_le_pdf_du_tableau_devient_un_devoir(self):
+        reponse = self.envoyer()
+        self.assertEqual(reponse.status_code, 201, reponse.content)
+        devoir = Devoir.objects.get()
+        self.assertEqual(reponse.json()['url'], reverse('devoirs:detail', args=[devoir.pk]))
+        self.assertIn('2 élèves prévenus', reponse.json()['message'])
+        self.assertEqual(set(devoir.classes.all()), {self.a, self.b})
+        self.assertTrue(devoir.rendu_en_ligne)
+        fichier = devoir.fichiers.get()
+        self.assertEqual(fichier.nom, 'Limites exercice à trous.pdf')
+        self.assertFalse(fichier.verrouille)
+        self.assertEqual(fichier.fichier.read(), b'%PDF-1.4 tableau')
+        self.assertEqual(set(Notification.objects.filter(type='devoir').values_list('recipient', flat=True)),
+                         {self.eleve_a.pk, self.eleve_b.pk})
+
+    def test_correction_verrouillee_jusqu_a_une_date(self):
+        reponse = self.envoyer(verrouille='1', ouverture_le='2030-06-01T08:00', rendu_en_ligne='0')
+        self.assertEqual(reponse.status_code, 201, reponse.content)
+        fichier = FichierDevoir.objects.get()
+        self.assertTrue(fichier.verrouille)
+        self.assertEqual(fichier.ouverture_le.year, 2030)
+        self.assertFalse(fichier.devoir.rendu_en_ligne)
+
+    def test_refus(self):
+        cas = [
+            ({'classes': [self.etrangere.pk]}, 'Choisissez au moins une classe.'),
+            ({'titre': '  '}, 'Donnez un titre au devoir.'),
+            ({'fichier': pdf('x.pdf', b'<html>pas un pdf')}, 'n’est pas un PDF'),
+            ({'fichier': ''}, 'n’a pas été reçu'),
+            ({'date_limite': 'demain'}, 'La date limite'),
+        ]
+        for extra, message in cas:
+            with self.subTest(extra=extra):
+                reponse = self.envoyer(**extra)
+                self.assertEqual(reponse.status_code, 400)
+                self.assertIn(message, reponse.json()['error'])
+        self.assertFalse(Devoir.objects.exists())
+        self.assertFalse(Notification.objects.filter(type='devoir').exists())
+
+    def test_reserve_aux_professeurs(self):
+        reponse = self.envoyer(user=self.eleve_a)
+        self.assertNotEqual(reponse.status_code, 201)
+        self.assertFalse(Devoir.objects.exists())
+        self.connecter(self.prof)
+        self.assertEqual(self.client.get(reverse('devoirs:depuis_tableau')).status_code, 405)

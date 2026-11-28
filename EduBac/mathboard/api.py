@@ -305,7 +305,8 @@ class ExportView(APIView):
 
 class ImportView(APIView):
     def post(self, request):
-        from .operations import MAX_OBJECTS_PER_PAGE, MAX_PAGES, OpError, _check_object, _require_id
+        from .operations import (MAX_OBJECTS_PER_PAGE, MAX_PAGES, OpError, _check_object, _require_id,
+                                 check_background_image)
         data = request.data.get('data') if isinstance(request.data, dict) else None
         if not isinstance(data, dict) or data.get('format') != EXPORT_FORMAT:
             raise ValidationError({'detail': 'Fichier non reconnu : exportez d’abord un tableau EduBac.'})
@@ -331,6 +332,7 @@ class ImportView(APIView):
                 if background not in dict(WhiteboardPage.BACKGROUNDS):
                     background = 'blank'
                 clean_pages.append({'title': str(page.get('title', ''))[:200], 'background': background,
+                                    'background_image': check_background_image(page.get('background_image')),
                                     'objects': clean})
         except OpError as exc:
             raise ValidationError({'detail': exc.message})
@@ -342,7 +344,7 @@ class ImportView(APIView):
             for index, page in enumerate(clean_pages):
                 WhiteboardPage.objects.create(document=document, uid=f'page-{index + 1}', position=index,
                                               title=page['title'], background=page['background'],
-                                              content=page['objects'])
+                                              background_image=page['background_image'], content=page['objects'])
         return Response(DocumentSerializer(document, context={'levels': {document.pk: 'manage'}}).data,
                         status=status.HTTP_201_CREATED)
 

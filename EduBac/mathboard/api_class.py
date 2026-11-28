@@ -70,6 +70,7 @@ class CopyView(APIView):
                     for page in subject.pages.order_by('position', 'id'):
                         WhiteboardPage.objects.create(document=copy, uid=page.uid, position=page.position,
                                                       title=page.title, background=page.background,
+                                                      background_image=page.background_image,
                                                       content=page.content)
                     created = True
             except IntegrityError:  # double clic : la copie existe déjà
@@ -223,6 +224,7 @@ class ContributionsView(APIView):
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_SIDE = 1600
+MAX_BACKGROUND_SIDE = 2400        # page de PDF : lisible une fois agrandie
 FORMATS = {'PNG': ('png', 'PNG'), 'JPEG': ('jpg', 'JPEG'), 'WEBP': ('webp', 'WEBP')}
 
 
@@ -247,7 +249,8 @@ class ImageUploadView(APIView):
             image.load()
         except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
             raise ValidationError({'detail': 'Image illisible.'})
-        image.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
+        side = MAX_BACKGROUND_SIDE if request.data.get('usage') == 'fond' else MAX_IMAGE_SIDE
+        image.thumbnail((side, side))
         if kind == 'JPEG' and image.mode not in ('RGB', 'L'):
             image = image.convert('RGB')
         # Ré-encodage : supprime les métadonnées (position GPS…) et tout contenu caché.

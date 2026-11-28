@@ -7,6 +7,7 @@ app_name = 'devoirs'
 urlpatterns = [
     path('', views.index, name='index'),
     path('nouveau/', views.creer, name='creer'),
+    path('depuis-tableau/', views.depuis_tableau, name='depuis_tableau'),
     path('<int:pk>/', views.detail, name='detail'),
     path('<int:pk>/modifier/', views.modifier, name='modifier'),
     path('<int:pk>/supprimer/', views.supprimer, name='supprimer'),

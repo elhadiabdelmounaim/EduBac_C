@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
@@ -43,6 +44,13 @@ def document_list(request):
     })
 
 
+def _devoir_classes(user):
+    if not user.is_teacher():
+        return []
+    from devoirs.acces import classes_gerees
+    return [{'id': c.pk, 'name': c.name, 'level': c.get_niveau_display()} for c in classes_gerees(user)]
+
+
 @login_required_simple
 @ensure_csrf_cookie
 def document_editor(request, pk):
@@ -74,6 +82,8 @@ def document_editor(request, pk):
         'wsPath': f'/ws/tableau-maths/{document.pk}/' if settings.MATHBOARD_WEBSOCKET else '',
         'classrooms': [{'id': c.pk, 'name': c.name} for c in _classrooms(user)],
         'levels': [{'code': code, 'label': label} for code, label in StudentProfile.NIVEAU_CHOICES],
+        # « Envoyer en devoir » : classes du professeur, groupées par niveau dans la fenêtre.
+        'devoirClasses': _devoir_classes(user),
         'urls': {
             'list': reverse('mathboard:list'),
             'state': reverse('mathboard:api_state', args=[document.pk]),
@@ -94,6 +104,9 @@ def document_editor(request, pk):
             'images': reverse('mathboard:api_images', args=[document.pk]),
             'recognition': reverse('mathboard:api_recognition', args=[document.pk]),
             'editor': reverse('mathboard:editor', args=[0]),
+            'pdfjs': static('vendor/pdfjs/pdf-4.10.38.min.js'),
+            'pdfjsWorker': static('vendor/pdfjs/pdf.worker-4.10.38.min.js'),
+            'sendDevoir': reverse('devoirs:depuis_tableau'),
         },
     }
     return render(request, 'mathboard/editor.html', {
