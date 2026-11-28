@@ -54,6 +54,10 @@
                     <li><a class="dropdown-item" href="{% url 'whiteboard:list' %}"><i class="bi bi-easel me-2"></i>Whiteboard</a></li>
                     <li><a class="dropdown-item" href="{% url 'education:about' %}"><i class="bi bi-info-circle me-2"></i>À propos</a></li>
                     <li><button type="button" class="dropdown-item" data-pwa-install hidden><i class="bi bi-phone me-2"></i>Installer l’application</button></li>
+                    {# Téléphone : le thème de couleurs se choisit ici (pas de place pour le bouton 🎨). #}
+                    <li class="d-md-none"><hr class="dropdown-divider"></li>
+                    <li class="d-md-none"><p class="palette-menu-titre">Thème de couleurs</p></li>
+                    <li class="d-md-none palette-menu-mobile">{% include "includes/palette_choix.html" %}</li>
                 </ul>
             </div>
 
@@ -63,7 +67,17 @@
                 <i class="bi bi-search fs-5" aria-hidden="true"></i>
             </button>
             {% endif %}
-            <button type="button" class="theme-toggle" id="themeToggle" title="Mode sombre / clair" aria-label="Changer le thème">
+            <div class="dropdown d-none d-md-block">
+                <button type="button" class="theme-toggle" id="paletteToggle" data-bs-toggle="dropdown" aria-expanded="false"
+                        title="Thème de couleurs" aria-label="Thème de couleurs">
+                    <i class="bi bi-palette" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end palette-menu" role="menu" aria-label="Thème de couleurs">
+                    <p class="palette-menu-titre">Thème de couleurs</p>
+                    {% include "includes/palette_choix.html" %}
+                </div>
+            </div>
+            <button type="button" class="theme-toggle" id="themeToggle" title="Mode sombre / clair" aria-label="Mode sombre ou clair">
                 <i class="bi bi-moon-stars" id="themeIcon"></i>
             </button>
             {% if user.is_authenticated %}

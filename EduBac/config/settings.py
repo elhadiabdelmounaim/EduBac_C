@@ -134,6 +134,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'accounts.context_processors.student_sidebar',
+                'accounts.palettes.palettes',
                 'chat.context_processors.chat_unread',
                 'notifications.context_processors.web_push',
             ],

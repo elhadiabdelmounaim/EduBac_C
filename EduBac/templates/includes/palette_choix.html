@@ -1,0 +1,8 @@
+{# Choix du thème de couleurs : boutons gérés par base.html (data-palette-choix). #}
+{% for p in PALETTES %}
+<button type="button" class="palette-choix" role="{{ role|default:'menuitemradio' }}" aria-checked="false" data-palette-choix="{{ p.code|default:'classique' }}">
+    <span class="palette-apercu" aria-hidden="true">{% for c in p.apercu %}<i style="background:{{ c }}"></i>{% endfor %}</span>
+    <span class="palette-nom"><strong>{{ p.nom }}</strong><small>{{ p.description }}</small></span>
+    <i class="bi bi-check2 palette-coche" aria-hidden="true"></i>
+</button>
+{% endfor %}

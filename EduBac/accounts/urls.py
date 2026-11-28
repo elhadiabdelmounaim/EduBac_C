@@ -47,6 +47,7 @@ urlpatterns = [
         name='review_registration',
     ),
     path('profil/', views.profile, name='profile'),
+    path('profil/theme/', views.choisir_palette, name='palette'),
     path('tableau-de-bord/', views.dashboard, name='dashboard'),
     path(
         'espace-professeur/',

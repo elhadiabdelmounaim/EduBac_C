@@ -4,7 +4,7 @@
     --about-surface: #ffffff;
     --about-ink: #263449;
     --about-muted: #56627a;
-    --about-teal: #1d4fa3;
+    --about-teal: var(--nb-teal);
     --about-tint: #e4efeb;
     --about-line: #d1dcd5;
     --about-ochre: #9a4508;

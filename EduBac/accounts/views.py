@@ -618,6 +618,24 @@ def profile(request):
 
 
 @login_required_simple
+@require_POST
+def choisir_palette(request):
+    """Enregistre le thème de couleurs choisi (menu 🎨 ou page Profil) : il suit le compte."""
+    from django.http import JsonResponse
+    from .palettes import CODES
+    code = request.POST.get('palette', '')
+    if code == 'classique':
+        code = ''
+    if code not in CODES:
+        return JsonResponse({'error': 'Thème inconnu.'}, status=400)
+    user = request.edubac_user
+    if user.palette != code:
+        user.palette = code
+        user.save(update_fields=['palette'])
+    return JsonResponse({'palette': code or 'classique'})
+
+
+@login_required_simple
 def dashboard(request):
     if request.edubac_user.is_teacher():
         return teacher_dashboard(request)

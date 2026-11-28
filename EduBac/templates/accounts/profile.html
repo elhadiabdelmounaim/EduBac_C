@@ -46,6 +46,14 @@
         {% if user.is_student %}<p class="small text-muted mt-3 mb-0">Une information à corriger ? Écrivez à votre professeur depuis la messagerie.</p>{% endif %}
     </section>
 
+    <section class="profile-card" aria-labelledby="profileTheme">
+        <h2 id="profileTheme"><i class="bi bi-palette" aria-hidden="true"></i> Thème de couleurs</h2>
+        <p class="text-muted small mb-2">Il suit votre compte sur le téléphone et l’ordinateur. Le mode sombre se règle avec la lune <i class="bi bi-moon-stars" aria-hidden="true"></i>.</p>
+        <div class="palette-grille" role="radiogroup" aria-labelledby="profileTheme">
+            {% include "includes/palette_choix.html" with role="radio" %}
+        </div>
+    </section>
+
     <section class="profile-card" aria-labelledby="profileSettings">
         <h2 id="profileSettings"><i class="bi bi-gear" aria-hidden="true"></i> Réglages</h2>
         <ul class="profile-links">

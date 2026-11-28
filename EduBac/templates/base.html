@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="fr">
 <script>
-(function(){try{var t=localStorage.getItem('edubac-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();
+/* Mode sombre (appareil) et thème de couleurs (compte, sinon appareil), avant tout affichage. */
+(function(){var h=document.documentElement,p={% if user.is_authenticated %}"{{ user.palette|escapejs }}"{% else %}null{% endif %};
+try{if(localStorage.getItem('edubac-theme')==='dark')h.setAttribute('data-theme','dark');
+if(p===null)p=localStorage.getItem('edubac-palette')||'';else localStorage.setItem('edubac-palette',p);}catch(e){p=p||'';}
+if(p)h.setAttribute('data-palette',p);})();
 </script>
 <head>
     <meta charset="UTF-8">
@@ -99,11 +103,36 @@
                 document.documentElement.removeAttribute('data-theme');
                 if(icon){icon.className='bi bi-moon-stars';}
             }
-            // Barre d'état du téléphone : même couleur que la barre du haut (--frame-bg).
-            var bar=document.querySelector('meta[name="theme-color"]');
-            if(bar){bar.setAttribute('content',theme==='dark'?'#131c30':'#ffffff');}
+            phoneBar();
             try{localStorage.setItem('edubac-theme',theme);}catch(e){}
         }
+        // Barre d'état du téléphone : couleur de la barre du haut du thème (--phone-bar).
+        function phoneBar(){
+            var bar=document.querySelector('meta[name="theme-color"]');
+            var c=getComputedStyle(document.documentElement).getPropertyValue('--phone-bar').trim();
+            if(bar&&c){bar.setAttribute('content',c);}
+        }
+        // Thème de couleurs (menu 🎨 de la barre du haut, page Profil).
+        function palette(code){
+            if(code)document.documentElement.setAttribute('data-palette',code);
+            else document.documentElement.removeAttribute('data-palette');
+            document.querySelectorAll('[data-palette-choix]').forEach(function(b){
+                b.setAttribute('aria-checked',b.getAttribute('data-palette-choix')===(code||'classique')?'true':'false');
+            });
+            phoneBar();
+            try{localStorage.setItem('edubac-palette',code);}catch(e){}
+        }
+        palette(document.documentElement.getAttribute('data-palette')||'');
+        document.addEventListener('click',function(e){
+            var b=e.target.closest('[data-palette-choix]');
+            if(!b)return;
+            var code=b.getAttribute('data-palette-choix');
+            palette(code==='classique'?'':code);
+            {% if user.is_authenticated %}var f=new FormData();
+            f.append('palette',code);
+            fetch('{% url "accounts:palette" %}',{method:'POST',credentials:'same-origin',body:f,
+                headers:{'X-CSRFToken':'{{ csrf_token }}',Accept:'application/json'}}).catch(function(){});{% endif %}
+        });
         var cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
         apply(cur);
         if(btn){btn.addEventListener('click',function(){

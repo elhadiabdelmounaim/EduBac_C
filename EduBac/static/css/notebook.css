@@ -99,11 +99,11 @@ a:hover { color: var(--nb-ochre); }
     box-shadow: none;
 }
 .btn-edubac, .btn-primary {
-    color: #fff !important;
-    background: var(--nb-teal) !important;
-    border-color: var(--nb-teal) !important;
+    color: var(--accent-on) !important;
+    background: var(--accent-solid) !important;
+    border-color: var(--accent-solid) !important;
 }
-.btn-edubac:hover, .btn-primary:hover { background: #163b7d !important; border-color: #163b7d !important; }
+.btn-edubac:hover, .btn-primary:hover { background: var(--accent-solid-hover) !important; border-color: var(--accent-solid-hover) !important; }
 /* Orange du logo : texte bleu marine pour rester lisible (contraste 5,5:1). */
 .btn-accent, .btn-warning {
     color: #12306b !important;
@@ -112,7 +112,7 @@ a:hover { color: var(--nb-ochre); }
 }
 .btn-accent:hover, .btn-warning:hover { background: #e08a00 !important; border-color: #e08a00 !important; color: #0c1f47 !important; }
 .btn-outline-primary { color: var(--nb-teal) !important; border-color: var(--nb-teal) !important; }
-.btn-outline-primary:hover { color: #fff !important; background: var(--nb-teal) !important; }
+.btn-outline-primary:hover { color: var(--accent-on) !important; background: var(--accent-solid) !important; }
 .form-control, .form-select, input[type="text"], input[type="email"], input[type="password"],
 input[type="number"], textarea, select {
     color: var(--nb-ink);
@@ -122,12 +122,12 @@ input[type="number"], textarea, select {
 }
 .form-control:focus, .form-select:focus, input:focus, textarea:focus, select:focus {
     border-color: var(--nb-teal);
-    box-shadow: 0 0 0 3px rgba(29, 79, 163,.14);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--nb-teal) 18%, transparent);
 }
 .badge { font-weight: 700; }
-.bg-edubac { background-color: var(--nb-teal) !important; }
+.bg-edubac { background-color: var(--accent-solid) !important; color: var(--accent-on) !important; }
 .bg-accent { background-color: var(--nb-orange) !important; color: #12306b !important; }
-.bg-primary { background-color: var(--nb-teal) !important; }
+.bg-primary { background-color: var(--accent-solid) !important; color: var(--accent-on) !important; }
 .bg-secondary { background-color: #6b7a90 !important; }
 .bg-dark { background-color: #12306b !important; }
 .bg-light { background-color: var(--nb-paper) !important; }
@@ -139,7 +139,7 @@ input[type="number"], textarea, select {
 }
 .quick-card.qc-teal, .quick-card.qc-green, .quick-card.qc-orange,
 .lc-1, .lc-2, .lc-3 { background: var(--nb-teal-soft); color: var(--nb-ink); }
-.hero, .math-quote { background: var(--nb-teal) !important; }
+.hero, .math-quote { background: var(--accent-deep) !important; }
 .hero, .math-quote, .hero h1, .hero h2, .hero h3, .math-quote h1, .math-quote h2 { color: #ffffff; }
 .auth-page { background: var(--nb-paper) !important; }
 .auth-card { max-width: 520px; }
@@ -188,7 +188,7 @@ input[type="number"], textarea, select {
     box-shadow: var(--nb-shadow);
 }
 .wb-tool:hover { background: var(--nb-teal-soft); }
-.wb-tool.active { background: var(--nb-teal) !important; color: #fff !important; }
+.wb-tool.active { background: var(--accent-solid) !important; color: var(--accent-on) !important; }
 .wb-hint { color: var(--nb-ink) !important; background: var(--nb-teal-soft) !important; }
 .wb-editor { background: var(--nb-surface); color: var(--nb-ink); }
 .wb-editor textarea[name="text"] { font-weight: 700; }
@@ -215,10 +215,10 @@ input[type="number"], textarea, select {
     border-color: var(--nb-line) !important;
 }
 .qb-card-head, .qb-generate-btn {
-    color: #fff !important;
-    background: var(--nb-teal) !important;
-    border-color: var(--nb-teal) !important;
-    box-shadow: 0 5px 14px rgba(29, 79, 163,.18) !important;
+    color: var(--accent-on) !important;
+    background: var(--accent-solid) !important;
+    border-color: var(--accent-solid) !important;
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--accent-solid) 20%, transparent) !important;
 }
 .qb-preview {
     color: var(--nb-ink) !important;
@@ -240,24 +240,9 @@ html[data-theme="dark"] .qb-preview-q { background: rgba(255,255,255,.07); }
 /* Preserve mathematical font metrics and all chart/drawing labels. */
 html[data-theme="dark"] body,
 html[data-theme="dark"] body.has-sidebar { background: var(--nb-paper) !important; color: var(--nb-ink); }
-html[data-theme="dark"] .btn-edubac,
-html[data-theme="dark"] .btn-primary,
-html[data-theme="dark"] .bg-edubac,
-html[data-theme="dark"] .bg-primary,
-html[data-theme="dark"] .qb-card-head,
-html[data-theme="dark"] .qb-generate-btn,
-html[data-theme="dark"] .wb-tool.active {
-    background: #1d4fa3 !important;
-    border-color: #1d4fa3 !important;
-    color: #fff !important;
-}
-html[data-theme="dark"] .btn-primary:hover,
-html[data-theme="dark"] .btn-edubac:hover { background: #163b7d !important; }
 html[data-theme="dark"] .btn-accent,
 html[data-theme="dark"] .btn-warning,
 html[data-theme="dark"] .bg-accent { background: #f39c12 !important; border-color: #f39c12 !important; color: #12306b !important; }
-html[data-theme="dark"] .hero,
-html[data-theme="dark"] .math-quote { background: #1d4fa3 !important; }
 html[data-theme="dark"] .text-success { color: #9bd6ad !important; }
 html[data-theme="dark"] .text-warning { color: #f5a524 !important; }
 html[data-theme="dark"] .text-danger { color: #f0b1a8 !important; }

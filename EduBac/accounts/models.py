@@ -2,6 +2,8 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from .palettes import CHOIX as PALETTE_CHOICES
+
 
 class User(AbstractUser):
     """
@@ -51,6 +53,14 @@ class User(AbstractUser):
     password_session_version = models.PositiveIntegerField(
         default=0,
         editable=False,
+    )
+    # Thème de couleurs choisi (accounts/palettes.py) ; vide = Classique.
+    palette = models.CharField(
+        max_length=12,
+        blank=True,
+        default='',
+        choices=PALETTE_CHOICES,
+        verbose_name='Thème de couleurs',
     )
     # Dernière activité dans l'application (page ou présence d'une page ouverte),
     # mise à jour au plus une fois par minute ; visible par l'administrateur.

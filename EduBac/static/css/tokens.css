@@ -1,34 +1,35 @@
 /* =========================================================================
    EduBac — jetons de design (source unique des couleurs, rayons et ombres).
-   Couleurs du logo : bleu marine #12306b, bleu #1d4fa3, orange #f39c12.
-   Les anciens noms --edubac-* restent des alias pour le code existant.
+
+   Deux réglages indépendants, posés sur <html> :
+   - data-theme="dark"        : mode sombre (sinon mode clair) ;
+   - data-palette="…"         : thème de couleurs choisi par l'utilisateur
+     (classique par défaut, tableau, ardoise, cahier, contraste).
+
+   Chaque thème ne redéfinit que les jetons ci-dessous ; les anciens noms
+   --edubac-* restent des alias pour le code existant.
+   Couleurs de sens (vert = juste, rouge = faux, orange = attention) : fixes.
    ========================================================================= */
 :root {
-    --edubac-purple: #1d4fa3;
-    --edubac-navy: #263449;
-    --edubac-dark: #263449;
-    --edubac-teal: #1d4fa3;
-    --edubac-teal-light: #3a6fc9;
-    --edubac-blue: #1d4fa3;
-    --edubac-green: #39744f;
-    --edubac-accent: #b45309;
-    --edubac-orange: #b45309;
-    --edubac-cream: #fde7c2;
-    --edubac-cream-bg: #f6f8fc;
-    --edubac-soft: #f4f6fb;
-    --edubac-light: #e6eefb;
+    /* Aplat foncé portant du texte blanc (bandeaux, cartes d'appel), dans les deux modes */
+    --accent-deep: #1d4fa3;
+    /* Page et texte */
     --nb-paper: #f4f6fb;
     --nb-surface: #ffffff;
     --nb-ink: #263449;
     --nb-muted: #56627a;
-    --nb-teal: #1d4fa3;
-    --nb-teal-soft: #e6eefb;
-    --nb-ochre: #b45309;
     --nb-line: #d9e0ec;
     --nb-shadow: 0 5px 18px rgba(38, 52, 73, .07);
+    /* Couleur du thème : liens et bordures (--nb-teal), aplats (--accent-solid) */
+    --nb-teal: #1d4fa3;
+    --nb-teal-soft: #e8f0fd;
+    --nb-navy: #12306b;               /* titres colorés, aplats foncés */
+    --accent-solid: #1d4fa3;
+    --accent-solid-hover: #163b7d;
+    --accent-on: #ffffff;             /* texte posé sur --accent-solid */
+    --nb-ochre: #b45309;
     --nb-orange: #f39c12;
-    --nb-navy: #12306b;
-    /* Cadre (barre du haut, barre latérale, pied de page) : clair et discret. */
+    /* Barre du haut et pied de page */
     --frame-bg: #ffffff;
     --frame-ink: #263449;
     --frame-muted: #6b778c;
@@ -39,6 +40,32 @@
     --frame-active-ink: #1d4fa3;
     --frame-footer-bg: #f4f6fb;
     --frame-brand-accent: #b45309;
+    /* Barre latérale (peut différer de la barre du haut) */
+    --side-bg: var(--frame-bg);
+    --side-ink: var(--frame-ink);
+    --side-muted: var(--frame-muted);
+    --side-hover: var(--frame-hover);
+    --side-line: var(--frame-line);
+    --side-active-bg: var(--frame-active-bg);
+    --side-active-ink: var(--frame-active-ink);
+    --side-active-bar: var(--frame-active-ink);
+    /* Barre d'état du téléphone (meta theme-color, lue par base.html) */
+    --phone-bar: #ffffff;
+
+    /* Anciens noms */
+    --edubac-purple: var(--nb-teal);
+    --edubac-navy: var(--nb-ink);
+    --edubac-dark: var(--nb-ink);
+    --edubac-teal: var(--nb-teal);
+    --edubac-teal-light: #3a6fc9;
+    --edubac-blue: var(--nb-teal);
+    --edubac-green: #39744f;
+    --edubac-accent: var(--nb-ochre);
+    --edubac-orange: var(--nb-ochre);
+    --edubac-cream: #fde7c2;
+    --edubac-cream-bg: var(--nb-paper);
+    --edubac-soft: var(--nb-paper);
+    --edubac-light: var(--nb-teal-soft);
 
     --radius-sm: 12px;
     --radius-md: 16px;
@@ -51,29 +78,22 @@
     --shadow-md: 0 8px 28px rgba(30, 42, 74, 0.10);
 }
 
+/* ---------- Classique : mode sombre ---------- */
 html[data-theme="dark"] {
-    --edubac-purple: #8ab4ff;
-    --edubac-navy: #e8edf7;
-    --edubac-dark: #e8edf7;
-    --edubac-teal: #8ab4ff;
-    --edubac-teal-light: #a9c7ff;
-    --edubac-blue: #8ab4ff;
-    --edubac-green: #8fd0a0;
-    --edubac-accent: #f5a524;
-    --edubac-orange: #f5a524;
-    --edubac-cream: #54452e;
-    --edubac-cream-bg: #131d33;
-    --edubac-soft: #131d33;
-    --edubac-light: #1d2c4a;
+    --accent-deep: #234a91;
     --nb-paper: #0f1726;
     --nb-surface: #16213a;
     --nb-ink: #e8edf7;
     --nb-muted: #a7b3c9;
-    --nb-teal: #8ab4ff;
-    --nb-teal-soft: #1d2c4a;
-    --nb-ochre: #f5a524;
     --nb-line: #2b3b5c;
     --nb-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+    --nb-teal: #8ab4ff;
+    --nb-teal-soft: #1d2c4a;
+    --nb-navy: #c9dbff;
+    --accent-solid: #8ab4ff;
+    --accent-solid-hover: #a9c7ff;
+    --accent-on: #0f1726;
+    --nb-ochre: #f5a524;
     --frame-bg: #131c30;
     --frame-ink: #e8edf7;
     --frame-muted: #a7b3c9;
@@ -84,4 +104,244 @@ html[data-theme="dark"] {
     --frame-active-ink: #8ab4ff;
     --frame-footer-bg: #131c30;
     --frame-brand-accent: #f5a524;
+    --phone-bar: #131c30;
+    --edubac-teal-light: #a9c7ff;
+    --edubac-green: #8fd0a0;
+    --edubac-cream: #54452e;
 }
+
+/* ---------- Tableau : vert de la salle de classe ---------- */
+html[data-palette="tableau"] {
+    --accent-deep: #1f4d3a;
+    --nb-paper: #f3f6f4;
+    --nb-ink: #1f3b2f;
+    --nb-muted: #4f6359;
+    --nb-line: #d5e0d9;
+    --nb-teal: #2a6b4c;
+    --nb-teal-soft: #e3f0e8;
+    --nb-navy: #1f4d3a;
+    --accent-solid: #2a6b4c;
+    --accent-solid-hover: #1f523a;
+    --frame-ink: #1f3b2f;
+    --frame-muted: #5f7068;
+    --frame-hover: #eef5f0;
+    --frame-line: #dfe7e2;
+    --frame-search: #f3f6f4;
+    --frame-active-bg: #e3f0e8;
+    --frame-active-ink: #2a6b4c;
+    --frame-footer-bg: #eaf1ec;
+    --side-bg: #1f4d3a;
+    --side-ink: #e9f2ec;
+    --side-muted: #a9c9b7;
+    --side-hover: rgba(255, 255, 255, .08);
+    --side-line: rgba(255, 255, 255, .12);
+    --side-active-bg: #f6efd9;
+    --side-active-ink: #1f4d3a;
+    --side-active-bar: #e9c46a;
+}
+html[data-palette="tableau"][data-theme="dark"] {
+    --accent-deep: #1f4d3a;
+    --nb-paper: #0f1a15;
+    --nb-surface: #16261e;
+    --nb-ink: #e6f0ea;
+    --nb-muted: #a3bdaf;
+    --nb-line: #2a4237;
+    --nb-teal: #7fd1a5;
+    --nb-teal-soft: #1f3a2d;
+    --nb-navy: #c8ecd7;
+    --accent-solid: #7fd1a5;
+    --accent-solid-hover: #9cdcb9;
+    --accent-on: #0f1a15;
+    --frame-bg: #14241d;
+    --frame-ink: #e6f0ea;
+    --frame-muted: #a3bdaf;
+    --frame-hover: rgba(255, 255, 255, .06);
+    --frame-line: #2a4237;
+    --frame-search: #1b2f25;
+    --frame-active-bg: #1f3a2d;
+    --frame-active-ink: #7fd1a5;
+    --frame-footer-bg: #14241d;
+    --side-bg: #14241d;
+    --side-ink: #e6f0ea;
+    --side-muted: #a3bdaf;
+    --side-active-bg: #1f3a2d;
+    --side-active-ink: #e9c46a;
+    --side-active-bar: #e9c46a;
+    --phone-bar: #14241d;
+}
+
+/* ---------- Ardoise : gris anthracite et turquoise ---------- */
+html[data-palette="ardoise"] {
+    --accent-deep: #134e4a;
+    --nb-paper: #f5f7f8;
+    --nb-ink: #1f2933;
+    --nb-muted: #52606d;
+    --nb-line: #d9dee3;
+    --nb-teal: #0f766e;
+    --nb-teal-soft: #ddf6f2;
+    --nb-navy: #134e4a;
+    --accent-solid: #0f766e;
+    --accent-solid-hover: #0b5c56;
+    --frame-ink: #1f2933;
+    --frame-muted: #616e7c;
+    --frame-hover: #eef2f4;
+    --frame-line: #e4e7eb;
+    --frame-search: #f3f5f7;
+    --frame-active-bg: #ddf6f2;
+    --frame-active-ink: #0f766e;
+    --frame-footer-bg: #eef1f3;
+    --side-bg: #1f2933;
+    --side-ink: #e4e7eb;
+    --side-muted: #9aa5b1;
+    --side-hover: rgba(255, 255, 255, .06);
+    --side-line: rgba(255, 255, 255, .1);
+    --side-active-bg: #ccfbf1;
+    --side-active-ink: #0f514b;
+    --side-active-bar: #2dd4bf;
+}
+html[data-palette="ardoise"][data-theme="dark"] {
+    --accent-deep: #134e4a;
+    --nb-paper: #111418;
+    --nb-surface: #1a1f25;
+    --nb-ink: #e4e7eb;
+    --nb-muted: #a3adb8;
+    --nb-line: #2c333b;
+    --nb-teal: #5eead4;
+    --nb-teal-soft: #163a37;
+    --nb-navy: #c3f5ec;
+    --accent-solid: #5eead4;
+    --accent-solid-hover: #8af0e0;
+    --accent-on: #111418;
+    --frame-bg: #181c21;
+    --frame-ink: #e4e7eb;
+    --frame-muted: #a3adb8;
+    --frame-hover: rgba(255, 255, 255, .06);
+    --frame-line: #2c333b;
+    --frame-search: #20262d;
+    --frame-active-bg: #163a37;
+    --frame-active-ink: #5eead4;
+    --frame-footer-bg: #181c21;
+    --side-bg: #181c21;
+    --side-ink: #e4e7eb;
+    --side-muted: #a3adb8;
+    --side-active-bg: #163a37;
+    --side-active-ink: #5eead4;
+    --side-active-bar: #5eead4;
+    --phone-bar: #181c21;
+}
+
+/* ---------- Cahier : papier crème, encre brune, rouge brique ---------- */
+html[data-palette="cahier"] {
+    --accent-deep: #7c2d12;
+    --nb-paper: #fbf7ef;
+    --nb-surface: #fffdf8;
+    --nb-ink: #3b2f2a;
+    --nb-muted: #6b5a50;
+    --nb-line: #eadfcf;
+    --nb-shadow: 0 5px 18px rgba(80, 55, 30, .08);
+    --nb-teal: #9a3412;
+    --nb-teal-soft: #fbe5d6;
+    --nb-navy: #7c2d12;
+    --accent-solid: #9a3412;
+    --accent-solid-hover: #7c2d12;
+    --nb-ochre: #1e40af;               /* repères : bleu encre, pour ne pas confondre avec le rouge */
+    --frame-bg: #fffdf8;
+    --frame-ink: #3b2f2a;
+    --frame-muted: #7a685c;
+    --frame-hover: #f6eee2;
+    --frame-line: #eadfcf;
+    --frame-search: #f7f0e4;
+    --frame-active-bg: #fbe5d6;
+    --frame-active-ink: #8a2e0f;
+    --frame-footer-bg: #f6efe3;
+    --frame-brand-accent: #9a3412;
+    --phone-bar: #fffdf8;
+}
+html[data-palette="cahier"][data-theme="dark"] {
+    --accent-deep: #7c2d12;
+    --nb-paper: #1c1814;
+    --nb-surface: #262019;
+    --nb-ink: #f1e9dd;
+    --nb-muted: #c2b3a3;
+    --nb-line: #3d342b;
+    --nb-shadow: 0 6px 20px rgba(0, 0, 0, .22);
+    --nb-teal: #f4a582;
+    --nb-teal-soft: #3a2a20;
+    --nb-navy: #fbd3bf;
+    --accent-solid: #f4a582;
+    --accent-solid-hover: #f7bca1;
+    --accent-on: #1c1814;
+    --nb-ochre: #93b4ff;
+    --frame-bg: #231e19;
+    --frame-ink: #f1e9dd;
+    --frame-muted: #c2b3a3;
+    --frame-hover: rgba(255, 255, 255, .06);
+    --frame-line: #3d342b;
+    --frame-search: #2c251e;
+    --frame-active-bg: #3a2a20;
+    --frame-active-ink: #f4a582;
+    --frame-footer-bg: #231e19;
+    --frame-brand-accent: #f4a582;
+    --phone-bar: #231e19;
+}
+
+/* ---------- Contraste élevé : lecture difficile, projection en classe ---------- */
+html[data-palette="contraste"] {
+    --accent-deep: #000000;
+    --nb-paper: #ffffff;
+    --nb-surface: #ffffff;
+    --nb-ink: #000000;
+    --nb-muted: #1f1f1f;
+    --nb-line: #000000;
+    --nb-shadow: none;
+    --nb-teal: #0033cc;
+    --nb-teal-soft: #e5ebff;
+    --nb-navy: #001a66;
+    --accent-solid: #0033cc;
+    --accent-solid-hover: #00238f;
+    --nb-ochre: #8a3c00;
+    --frame-ink: #000000;
+    --frame-muted: #1f1f1f;
+    --frame-hover: #ececec;
+    --frame-line: #000000;
+    --frame-search: #ffffff;
+    --frame-active-bg: #000000;
+    --frame-active-ink: #ffff00;
+    --frame-footer-bg: #ffffff;
+    --frame-brand-accent: #8a3c00;
+    --side-active-bar: #000000;
+}
+html[data-palette="contraste"][data-theme="dark"] {
+    --accent-deep: #262626;
+    --nb-paper: #000000;
+    --nb-surface: #000000;
+    --nb-ink: #ffffff;
+    --nb-muted: #e6e6e6;
+    --nb-line: #ffffff;
+    --nb-teal: #ffd400;
+    --nb-teal-soft: #333000;
+    --nb-navy: #ffe866;
+    --accent-solid: #ffd400;
+    --accent-solid-hover: #ffe24d;
+    --accent-on: #000000;
+    --nb-ochre: #ffd400;
+    --frame-bg: #000000;
+    --frame-ink: #ffffff;
+    --frame-muted: #e6e6e6;
+    --frame-hover: #262626;
+    --frame-line: #ffffff;
+    --frame-search: #000000;
+    --frame-active-bg: #ffd400;
+    --frame-active-ink: #000000;
+    --frame-footer-bg: #000000;
+    --frame-brand-accent: #ffd400;
+    --side-active-bar: #ffd400;
+    --phone-bar: #000000;
+}
+/* Contraste élevé : bordures franches et soulignement des liens. */
+html[data-palette="contraste"] .card,
+html[data-palette="contraste"] .dash-stat,
+html[data-palette="contraste"] .form-control,
+html[data-palette="contraste"] .form-select { border: 2px solid var(--nb-line) !important; box-shadow: none !important; }
+html[data-palette="contraste"] main a:not(.btn) { text-decoration: underline; }
+html[data-palette="contraste"] :focus-visible { outline: 3px solid var(--nb-teal) !important; outline-offset: 2px; }

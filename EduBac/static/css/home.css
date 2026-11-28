@@ -4,8 +4,8 @@
     --home-surface: #ffffff;
     --home-ink: #263449;
     --home-muted: #566268;
-    --home-teal: #1d4fa3;
-    --home-tint: #e6eefb;
+    --home-teal: var(--nb-teal);
+    --home-tint: var(--nb-teal-soft);
     --home-line: #d9d9cb;
     --home-ochre: #b45309;
     max-width: 1180px;

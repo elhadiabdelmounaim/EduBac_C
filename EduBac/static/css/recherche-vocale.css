@@ -10,10 +10,10 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: var(--edubac-teal, #1d4fa3);
-    color: #fff;
+    background: var(--accent-solid, #1d4fa3);
+    color: var(--accent-on, #fff);
     font-size: 1.45rem;
-    box-shadow: 0 10px 26px rgba(29, 79, 163, .38);
+    box-shadow: 0 10px 26px color-mix(in srgb, var(--accent-solid, #1d4fa3) 38%, transparent);
     cursor: pointer;
     transition: transform .18s ease, box-shadow .18s ease;
 }
@@ -21,7 +21,7 @@
 .rv-fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 30px rgba(29, 79, 163, .45); }
 .rv-fab:active { transform: scale(.95); }
 .rv-fab:focus-visible { outline: 3px solid #f2a516; outline-offset: 3px; }
-html[data-theme="dark"] .rv-fab { background: #2d63c4; color: #fff; }
+html[data-theme="dark"] .rv-fab { background: var(--accent-solid, #2d63c4); color: var(--accent-on, #fff); }
 /* Au-dessus de la barre de navigation du téléphone. */
 @media (max-width: 991.98px) {
     body.has-sidebar .rv-fab { bottom: calc(5.5rem + env(safe-area-inset-bottom)); right: 1rem; width: 52px; height: 52px; }
@@ -89,11 +89,11 @@ html[data-theme="dark"] .rv-panneau { background: #18202e; color: #e6ebf3; }
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: #e8eefb;
+    background: var(--nb-teal-soft, #e8eefb);
     color: var(--edubac-teal, #1d4fa3);
     font-size: 1.3rem;
 }
-html[data-theme="dark"] .rv-micro { background: #243152; color: #9fc0ff; }
+html[data-theme="dark"] .rv-micro { background: var(--nb-teal-soft, #243152); color: var(--nb-teal, #9fc0ff); }
 .rv-langue {
     min-width: 38px;
     height: 34px;

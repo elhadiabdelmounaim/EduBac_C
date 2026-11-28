@@ -1,7 +1,7 @@
 /* Tableau collaboratif : participants, autorisations, curseurs, plein écran. */
 .wb-app {
-  --wb-accent: #1d4fa3;
-  --wb-accent-soft: #e6eefb;
+  --wb-accent: var(--nb-teal);
+  --wb-accent-soft: var(--nb-teal-soft);
   --wb-ink: #22303f;
   --wb-muted: #5f6d74;
   --wb-panel: #fff;
