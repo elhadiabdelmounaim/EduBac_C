@@ -411,5 +411,10 @@ html[data-theme="dark"] .edubac-motion-control { color: #e8edf7; border-color: r
 .palette-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .palette-grille .palette-choix { border-color: var(--nb-line); background: var(--nb-surface); }
 .palette-grille .palette-choix[aria-checked="true"] { border-color: var(--nb-teal); background: var(--nb-teal-soft); }
-.palette-menu-mobile { padding: 0 6px 4px; min-width: 240px; }
-.palette-menu-mobile .palette-choix { padding: 6px 8px; }
+/* Téléphone : thèmes dans le menu ⋮, en version compacte ; le menu défile si l'écran est court. */
+.menu-pages { left: 0 !important; right: auto !important; max-height: calc(100dvh - 76px); overflow-y: auto; }
+.palette-menu-mobile { display: grid; gap: 2px; padding: 0 6px 4px; }
+.palette-menu-mobile .palette-choix { gap: 8px; padding: 5px 6px; }
+.palette-menu-mobile .palette-apercu { width: 26px; height: 26px; border-radius: 7px; }
+.palette-menu-mobile .palette-nom small, .palette-menu-mobile .palette-coche { display: none; }
+.palette-menu-mobile .palette-nom strong { font-size: .88rem; white-space: nowrap; }
