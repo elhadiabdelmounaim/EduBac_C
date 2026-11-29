@@ -36,7 +36,9 @@ class PaletteBrowserTests(StaticLiveServerTestCase):
             page.locator('#paletteToggle').click()
             page.locator('.palette-menu [data-palette-choix="tableau"]').click()
             self.assertEqual(page.evaluate("document.documentElement.dataset.palette"), 'tableau')
-            self.assertEqual(page.evaluate(fond), 'rgb(31, 77, 58)')
+            self.assertEqual(page.evaluate(fond), 'rgb(255, 255, 255)')   # cadre clair dans tous les thèmes
+            accent = "getComputedStyle(document.documentElement).getPropertyValue('--accent-solid').trim()"
+            self.assertEqual(page.evaluate(accent), '#2f7356')
             expect(page.locator('.palette-grille [data-palette-choix="tableau"]')).to_have_attribute('aria-checked', 'true')
             page.wait_for_load_state('networkidle')
 
@@ -44,8 +46,8 @@ class PaletteBrowserTests(StaticLiveServerTestCase):
             self.assertEqual(page.evaluate("document.documentElement.dataset.palette"), 'tableau')
             self.assertEqual(page.locator('meta[name="theme-color"]').get_attribute('content'), '#ffffff')
             page.locator('#themeToggle').click()            # + mode sombre
-            self.assertEqual(page.evaluate(fond), 'rgb(20, 36, 29)')
-            self.assertEqual(page.locator('meta[name="theme-color"]').get_attribute('content'), '#14241d')
+            self.assertEqual(page.evaluate(fond), 'rgb(19, 27, 23)')
+            self.assertEqual(page.locator('meta[name="theme-color"]').get_attribute('content'), '#131b17')
 
             page.locator('.palette-grille [data-palette-choix="classique"]').click()
             self.assertIsNone(page.evaluate("document.documentElement.getAttribute('data-palette')"))

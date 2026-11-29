@@ -4,19 +4,24 @@ Le thème se combine avec le mode clair / sombre. Code vide = Classique.
 """
 
 PALETTES = [
-    {'code': '', 'nom': 'Classique', 'description': 'Bleu EduBac, cadre clair',
-     'apercu': ['#ffffff', '#ffffff', '#1d4fa3', '#f4f6fb']},
-    {'code': 'tableau', 'nom': 'Tableau', 'description': 'Vert de la salle de classe',
-     'apercu': ['#ffffff', '#1f4d3a', '#2a6b4c', '#f3f6f4']},
-    {'code': 'ardoise', 'nom': 'Ardoise', 'description': 'Gris anthracite et turquoise',
-     'apercu': ['#ffffff', '#1f2933', '#0f766e', '#f5f7f8']},
-    {'code': 'cahier', 'nom': 'Cahier', 'description': 'Papier crème, encre brune',
-     'apercu': ['#fffdf8', '#fffdf8', '#9a3412', '#fbf7ef']},
+    # Les codes « tableau », « ardoise », « cahier » sont gardés pour les choix déjà enregistrés.
+    {'code': '', 'nom': 'Bleu EduBac', 'description': 'Bleu calme, touche orange',
+     'apercu': ['#ffffff', '#ffffff', '#2456b3', '#f5f7fb']},
+    {'code': 'tableau', 'nom': 'Sauge', 'description': 'Vert-gris reposant, touche miel',
+     'apercu': ['#ffffff', '#ffffff', '#2f7356', '#f4f7f5']},
+    {'code': 'ardoise', 'nom': 'Océan', 'description': 'Bleu-vert profond, touche cuivre',
+     'apercu': ['#ffffff', '#ffffff', '#0b6e80', '#f3f8f9']},
+    {'code': 'cahier', 'nom': 'Sable', 'description': 'Papier chaud, encre bleue',
+     'apercu': ['#fffdf9', '#fffdf9', '#2c5aa0', '#faf7f0']},
     {'code': 'contraste', 'nom': 'Contraste élevé', 'description': 'Lecture facile, projection en classe',
      'apercu': ['#ffffff', '#000000', '#0033cc', '#ffffff']},
 ]
-CHOIX = [(p['code'], p['nom']) for p in PALETTES]
+# Libellés du champ User.palette, figés tels que dans la migration 0010 : les noms
+# affichés (ci-dessus) peuvent changer sans nouvelle migration.
+CHOIX = [('', 'Classique'), ('tableau', 'Tableau'), ('ardoise', 'Ardoise'),
+         ('cahier', 'Cahier'), ('contraste', 'Contraste élevé')]
 CODES = {p['code'] for p in PALETTES}
+assert CODES == {c for c, _ in CHOIX}
 
 
 def palettes(request):
