@@ -24,7 +24,7 @@ class MathboardConsumer(AsyncJsonWebsocketConsumer):
         if not self.user or not getattr(self.user, 'is_authenticated', False):
             await self.close(code=4401)
             return
-        self.level = await self._level()
+        self.level, self.hide_ops = await self._level()
         if self.level is None:
             await self.close(code=4403)
             return
@@ -76,12 +76,15 @@ class MathboardConsumer(AsyncJsonWebsocketConsumer):
         message = event['message']
         if message.get('type') == 'document':
             # Réglages modifiés (classe, droits) : on revérifie l'accès.
-            self.level = await self._level()
+            self.level, self.hide_ops = await self._level()
             if self.level is None:
                 await self.send_json({'type': 'revoked'})
                 await self.close(code=4403)
                 return
             message = {**message, 'access': self.level}
+        elif message.get('type') == 'ops' and self.hide_ops:
+            # Copie en cours de correction : l'élève ne reçoit pas la correction en direct.
+            return
         await self.send_json(message)
 
     async def board_cursor(self, event):
@@ -94,10 +97,12 @@ class MathboardConsumer(AsyncJsonWebsocketConsumer):
     # --- base de données ----------------------------------------------------
     @database_sync_to_async
     def _level(self):
-        from .access import access_level
+        from .access import access_level, hides_correction
         from .models import WhiteboardDocument
         document = WhiteboardDocument.objects.select_related('classroom', 'source__classroom').filter(pk=self.document_id).first()
-        return access_level(self.user, document) if document else None
+        if document is None:
+            return None, False
+        return access_level(self.user, document), hides_correction(self.user, document)
 
     @database_sync_to_async
     def _save_session(self, page, cursor):

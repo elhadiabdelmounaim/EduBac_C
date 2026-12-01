@@ -56,6 +56,17 @@
       <button type="button" class="mb-tool" data-tool="triangle" data-needs="edit" title="Triangle" aria-label="Triangle"><i class="bi bi-triangle"></i></button>
       <button type="button" class="mb-tool" data-tool="line" data-needs="edit" title="Ligne (L)" aria-label="Ligne"><i class="bi bi-slash-lg"></i></button>
       <button type="button" class="mb-tool" data-tool="arrow" data-needs="edit" title="Flèche (A)" aria-label="Flèche"><i class="bi bi-arrow-up-right"></i></button>
+      {# Sujet : zone où l'élève répond (étiquette et barème). #}
+      <button type="button" class="mb-tool mb-tool-wide mb-only-subject" data-tool="zone" hidden
+              title="Zone de réponse : tracez le cadre où l’élève répond, avec son barème" aria-label="Zone de réponse"><i class="bi bi-bounding-box"></i><small>Zone</small></button>
+      {# Copie rendue : outils de correction. #}
+      <span class="mb-sep mb-only-correct" hidden></span>
+      <button type="button" class="mb-tool mb-tool-wide mb-only-correct" data-tool="score" hidden
+              title="Noter : cliquez dans une zone de réponse pour lui donner des points" aria-label="Noter une zone"><i class="bi bi-123"></i><small>Noter</small></button>
+      <button type="button" class="mb-tool mb-only-correct mb-mark mb-mark-ok" data-tool="mark-ok" hidden title="Juste" aria-label="Marque : juste">✓</button>
+      <button type="button" class="mb-tool mb-only-correct mb-mark mb-mark-ko" data-tool="mark-ko" hidden title="Faux" aria-label="Marque : faux">✗</button>
+      <button type="button" class="mb-tool mb-only-correct mb-mark mb-mark-half" data-tool="mark-half" hidden title="À moitié juste" aria-label="Marque : à moitié juste">½</button>
+      <button type="button" class="mb-tool mb-only-correct mb-mark mb-mark-half" data-tool="mark-ask" hidden title="À justifier" aria-label="Marque : à justifier">?</button>
       <span class="mb-sep" data-needs="edit"></span>
       <button type="button" class="mb-tool mb-tool-wide" id="mbMathBtn" data-needs="edit" title="Formule et calcul" aria-label="Formule et calcul">∑<small>Formule</small></button>
       <button type="button" class="mb-tool mb-tool-wide" id="mbGeoBtn" data-needs="edit" title="Figure et courbe (JSXGraph)" aria-label="Figure et courbe"><i class="bi bi-graph-up"></i><small>Figure</small></button>
@@ -327,7 +338,11 @@
       <input id="mbWorkGrade" class="form-control form-control-sm mb-short" maxlength="20" placeholder="Ex. : 16/20">
       <label class="small fw-semibold mt-2" for="mbWorkComment">Appréciation</label>
       <textarea id="mbWorkComment" class="form-control" rows="4" maxlength="4000" placeholder="Points forts, erreurs à revoir…"></textarea>
-      <p class="mb-muted small mt-1">Vos annotations sur le tableau font partie de la correction : écrivez directement sur la copie.</p>
+      <div id="mbWorkTotal" class="mb-work-total-box" hidden>
+        <span id="mbWorkTotalText"></span>
+        <button type="button" class="mb-btn" id="mbWorkUseTotal">Mettre cette note</button>
+      </div>
+      <p class="mb-muted small mt-1">Vos annotations sur le tableau font partie de la correction : écrivez directement sur la copie. L’élève ne les voit qu’une fois la correction rendue.</p>
     </div>
     <p class="mb-error" id="mbWorkError"></p>
     <div class="mb-dialog-foot">
@@ -335,6 +350,42 @@
       <button type="button" class="mb-btn" id="mbWorkRedo" hidden>Demander une reprise</button>
       <button type="button" class="mb-btn mb-btn-primary" id="mbWorkReturn" hidden>Rendre la correction</button>
       <button type="button" class="mb-btn mb-btn-primary" id="mbWorkSubmit" hidden>Rendre mon travail</button>
+    </div>
+  </form>
+</dialog>
+
+{# ---------- Zone de réponse (sujet) ---------- #}
+<dialog id="mbZoneDialog" class="mb-dialog" aria-labelledby="mbZoneTitle">
+  <form method="dialog" class="mb-dialog-body">
+    <h2 id="mbZoneTitle">Zone de réponse</h2>
+    <p class="mb-muted small">L’élève écrit sa réponse dans ce cadre. À la correction, vous la notez sur ce barème.</p>
+    <label class="small fw-semibold" for="mbZoneLabel">Nom</label>
+    <input id="mbZoneLabel" class="form-control form-control-sm" maxlength="30" placeholder="Ex. : Q1, Exercice 2 a)">
+    <label class="small fw-semibold mt-2" for="mbZonePoints">Barème (points)</label>
+    <input id="mbZonePoints" class="form-control form-control-sm mb-short" inputmode="decimal" value="1">
+    <p class="mb-error" id="mbZoneError"></p>
+    <div class="mb-dialog-foot">
+      <button type="button" class="mb-btn" id="mbZoneCancel">Annuler</button>
+      <button type="submit" class="mb-btn mb-btn-primary" id="mbZoneSave">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+{# ---------- Note d'une zone (correction) ---------- #}
+<dialog id="mbScoreDialog" class="mb-dialog" aria-labelledby="mbScoreTitle">
+  <form method="dialog" class="mb-dialog-body">
+    <h2 id="mbScoreTitle">Note</h2>
+    <div class="mb-row">
+      <label class="visually-hidden" for="mbScoreValue">Points obtenus</label>
+      <input id="mbScoreValue" class="form-control form-control-sm mb-short" inputmode="decimal" placeholder="Ex. : 1,5">
+      <span id="mbScoreMax" class="mb-muted"></span>
+      <button type="button" class="mb-btn" id="mbScoreFull">Tout juste</button>
+      <button type="button" class="mb-btn" id="mbScoreZero">0</button>
+    </div>
+    <p class="mb-error" id="mbScoreError"></p>
+    <div class="mb-dialog-foot">
+      <button type="button" class="mb-btn" id="mbScoreCancel">Annuler</button>
+      <button type="submit" class="mb-btn mb-btn-primary" id="mbScoreSave">Enregistrer</button>
     </div>
   </form>
 </dialog>
@@ -432,4 +483,5 @@
 <script src="{% asset 'mathboard/mb-class.js' %}"></script>
 <script src="{% asset 'mathboard/mb-ink.js' %}"></script>
 <script src="{% asset 'mathboard/mb-pdf.js' %}"></script>
+<script src="{% asset 'mathboard/mb-correction.js' %}"></script>
 {% endblock %}

@@ -14,6 +14,11 @@ Copie d'élève (travail à rendre, `source` renseigné) :
 - le professeur du sujet (propriétaire ou enseignant de sa classe) : gestion
   dès que la copie est rendue (correction), rien avant ;
 - aucun autre accès (pas de classe ni de membres sur une copie).
+- dans une copie, chacun ne modifie que ses propres objets : le sujet du
+  professeur est verrouillé pour l'élève, l'écriture de l'élève l'est pour le
+  professeur, et la correction (objets marqués « _corr ») pour l'élève ;
+- la correction reste cachée à l'élève tant que la copie n'est pas rendue
+  (hides_correction).
 """
 from django.db.models import Q
 
@@ -73,6 +78,12 @@ def _copy_level(user, document):
     if document.submission_status != WhiteboardDocument.STATUS_DRAFT and is_corrector(user, document.source):
         return 'manage'
     return None
+
+
+def hides_correction(user, document):
+    """L'élève ne voit pas la correction en cours : sa copie est rendue mais pas encore corrigée."""
+    return bool(document.submission_status == WhiteboardDocument.STATUS_SUBMITTED
+                and document.owner_id == getattr(user, 'pk', None) and not _is_admin(user))
 
 
 def can(user, document, needed):

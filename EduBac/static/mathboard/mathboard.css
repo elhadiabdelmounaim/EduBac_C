@@ -160,3 +160,14 @@ main:has(.mb-app) { padding: 0 !important; }
 .mb-send-niveau label { display: inline-flex; align-items: center; gap: 4px; margin: 2px 12px 2px 0; font-size: .9rem; }
 .mb-send-check { display: flex; align-items: center; gap: 6px; }
 .mb-send-lien { display: inline; border: 0; padding: 0; background: none; font: inherit; color: var(--nb-primary, #1971c2); text-decoration: underline; cursor: pointer; }
+
+/* Travail à rendre : zones de réponse et correction */
+.mb-mark { font-size: 1.3rem; font-weight: 700; }
+.mb-mark-ok { color: #2b8a3e; }
+.mb-mark-ko { color: #e03131; }
+.mb-mark-half { color: #e8590c; }
+.mb-tool.mb-mark.is-active { color: #fff; }
+.mb-work-total { margin-inline-start: .25rem; }
+.mb-copy-nav { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-inline-start: .5rem; }
+.mb-work-total-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px;
+  border-radius: 10px; background: var(--mb-paper); font-weight: 600; }

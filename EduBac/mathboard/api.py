@@ -12,10 +12,10 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import notify, realtime
-from .access import access_level, can, can_invite, can_share_with_classroom, visible_documents
+from .access import access_level, can, can_invite, can_share_with_classroom, hides_correction, visible_documents
 from .models import WhiteboardDocument, WhiteboardMember, WhiteboardPage, WhiteboardSnapshot
 from .operations import (
-    OpError, apply_operations, create_snapshot, document_state, operations_since, restore_snapshot,
+    OpError, apply_operations, create_snapshot, document_state, operations_since, restore_snapshot, strip_correction,
 )
 from .serializers import DocumentSerializer, MemberSerializer, SnapshotSerializer, presentation_data
 
@@ -91,12 +91,21 @@ class DocumentDetailView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+def settings_key(document, level):
+    """Empreinte des droits et de l'état du travail : si elle change, le client recharge."""
+    return '|'.join(str(v) for v in (
+        level, document.submission_status, document.classroom_id, document.students_can_edit, document.class_visible,
+        document.accepts_submissions, document.grade, document.returned_at))
+
+
 class DocumentStateView(APIView):
     def get(self, request, pk):
         document, level = _document(request, pk)
         state = document_state(document)
+        if hides_correction(request.user, document):
+            state['pages'] = strip_correction(state['pages'])
         state.update({'document': DocumentSerializer(document, context={'levels': {document.pk: level}}).data,
-                      'access': level, 'me': request.user.pk})
+                      'access': level, 'me': request.user.pk, 'settings': settings_key(document, level)})
         return Response(state)
 
 
@@ -112,11 +121,12 @@ class OperationsView(APIView):
             raise ValidationError({'since': 'Révision attendue.'})
         # La présentation en cours et l'empreinte des réglages accompagnent le
         # rattrapage : sans WebSocket, le client voit ainsi un changement de droits.
-        settings_key = '|'.join(str(v) for v in (
-            level, document.submission_status, document.classroom_id, document.students_can_edit, document.class_visible,
-            document.accepts_submissions, document.grade, document.returned_at))
-        return Response({**operations_since(document, since), 'presentation': presentation_data(document),
-                         'settings': settings_key})
+        caught_up = operations_since(document, since)
+        if hides_correction(request.user, document) and not caught_up['reset']:
+            # Copie en cours de correction : l'élève n'en reçoit rien (il recharge l'état au retour).
+            caught_up['ops'] = []
+        return Response({**caught_up, 'presentation': presentation_data(document),
+                         'settings': settings_key(document, level)})
 
     def post(self, request, pk):
         document, _ = _document(request, pk, 'edit')
@@ -196,12 +206,18 @@ class SnapshotDetailView(APIView):
     def get(self, request, pk, snapshot_id):
         document, _ = _document(request, pk)
         snapshot = get_object_or_404(WhiteboardSnapshot, pk=snapshot_id, document=document)
-        return Response({**SnapshotSerializer(snapshot).data, 'data': snapshot.data})
+        data = snapshot.data
+        if hides_correction(request.user, document):
+            data = {**data, 'pages': strip_correction(data.get('pages') or [])}
+        return Response({**SnapshotSerializer(snapshot).data, 'data': data})
 
 
 class SnapshotRestoreView(APIView):
     def post(self, request, pk, snapshot_id):
         document, _ = _document(request, pk, 'manage')
+        if document.submission_status and document.owner_id != request.user.pk \
+                and not (request.user.is_staff or request.user.is_superuser):
+            raise PermissionDenied('Le travail de l’élève ne peut pas être remplacé par une ancienne version.')
         snapshot = get_object_or_404(WhiteboardSnapshot, pk=snapshot_id, document=document)
         document, op = restore_snapshot(document, snapshot, request.user)
         realtime.publish(document.pk, {'type': 'ops', 'revision': document.revision, 'ops': [op]})
@@ -293,6 +309,8 @@ class ExportView(APIView):
         from django.utils.text import slugify
         document, _ = _document(request, pk)
         state = document_state(document)
+        if hides_correction(request.user, document):
+            state['pages'] = strip_correction(state['pages'])
         pages = [{**page, 'objects': {oid: {k: v for k, v in obj.items() if not k.startswith('_')}
                                       for oid, obj in page['objects'].items()}} for page in state['pages']]
         payload = {'format': EXPORT_FORMAT, 'version': 1, 'title': document.title, 'level': document.level,

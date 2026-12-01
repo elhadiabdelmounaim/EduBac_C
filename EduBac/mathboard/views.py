@@ -72,6 +72,7 @@ def document_editor(request, pk):
         'recognition': recognition_enabled(),
         # Travail à rendre : copie de l'élève, ou sujet dont l'élève peut faire une copie.
         'isCopy': bool(document.submission_status),
+        'isAdmin': user.is_staff or user.is_superuser,
         'isCorrector': bool(document.submission_status) and is_corrector(user, document.source),
         'isOwner': document.owner_id == user.pk,
         'myCopy': reverse('mathboard:editor', args=[my_copy]) if my_copy else '',
@@ -107,6 +108,10 @@ def document_editor(request, pk):
             'pdfjs': static('vendor/pdfjs/pdf-4.10.38.min.js'),
             'pdfjsWorker': static('vendor/pdfjs/pdf.worker-4.10.38.min.js'),
             'sendDevoir': reverse('devoirs:depuis_tableau'),
+            # Correction : passer d'une copie du même sujet à l'autre.
+            'subjectCopies': (reverse('mathboard:api_copies', args=[document.source_id])
+                              if document.submission_status and document.source_id
+                              and is_corrector(user, document.source) else ''),
         },
     }
     return render(request, 'mathboard/editor.html', {

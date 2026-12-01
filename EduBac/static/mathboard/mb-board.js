@@ -72,6 +72,12 @@
   Board.prototype.canEdit = function () { return this.access === 'edit' || this.access === 'manage'; };
   Board.prototype.canManage = function () { return this.access === 'manage'; };
   Board.prototype.owns = function (model) {
+    // Copie d'élève : chacun ne touche qu'à ses objets (sujet, travail de l'élève, correction).
+    if (this.config.isCopy && !this.config.isAdmin) {
+      // _by absent : objet que l'on vient d'ajouter soi-même (le serveur le marquera _corr si besoin).
+      if (!model || model._by === undefined) return this.canEdit();
+      return this.canEdit() && model._by === this.me && (this.config.isOwner || !!model._corr);
+    }
     return this.canManage() || (this.canEdit() && (!model || model._by === undefined || model._by === this.me));
   };
 
@@ -126,6 +132,8 @@
         });
         // Les modifications locales encore en attente sont rejouées sur l'état reçu.
         self.sync.setRevision(state.revision);
+        // Point de départ de l'empreinte : un changement survenu juste après le chargement n'est pas manqué.
+        if (state.settings) self.sync.settingsKey = state.settings;
         self.sync.pending().forEach(function (op) { self._applyToMirror(op); });
         var keep = self.pages.some(function (p) { return p.uid === self.pageUid; });
         self.ui.document(state.document, state.access);
@@ -1086,7 +1094,10 @@
   Board.prototype.onDocument = function (message) {
     var self = this;
     if (message.access) this.access = message.access;
+    var before = this.documentInfo && this.documentInfo.submission_status;
     this.documentInfo = message.document;
+    // Copie rendue, corrigée ou à reprendre : on recharge (la correction était cachée à l'élève).
+    if (before && message.document && message.document.submission_status !== before) { this.reload(); return; }
     this.ui.document(message.document, this.access);
     this.canvas.getObjects().forEach(function (o) { self._permissions(o); });
     this.setTool(this.tool);

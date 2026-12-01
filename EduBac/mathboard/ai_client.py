@@ -39,6 +39,8 @@ def board_summary(document, page_uid):
     page = document.pages.filter(uid=str(page_uid or '')[:64]).first() or document.pages.first()
     items = []
     for obj in (page.content.values() if page else []):
+        if obj.get('_corr'):       # la correction du professeur n'est pas soufflée à l'assistant
+            continue
         kind = obj.get('type')
         if kind == 'math' and obj.get('latex'):
             items.append({'type': 'math', 'content': _text(obj['latex'], 1500)})

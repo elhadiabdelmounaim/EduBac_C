@@ -19,6 +19,10 @@ Règles :
 - un utilisateur « modification » ne modifie que ses propres objets ; un
   gestionnaire modifie tout ;
 - les pages ne se suppriment / déplacent / renomment qu'avec le droit de gestion.
+- copie d'élève (travail à rendre) : chacun ne modifie que ses propres objets,
+  même avec le droit de gestion ; ce que le professeur y ajoute est marqué
+  « _corr » (correction) ; l'élève ne modifie ni ne supprime les pages du sujet,
+  et le professeur ne touche pas aux pages de la copie.
 """
 import json
 import math
@@ -37,7 +41,10 @@ OBJECT_TYPES = {
     'text', 'i-text', 'textbox', 'group', 'image',
     # EduBac : expression mathématique (MathLive/MathJax), figure JSXGraph, tableaux.
     'math', 'geometry', 'arrow', 'vartable', 'signtable',
+    # Travail à rendre : zone de réponse (sujet) et marque de correction (copie).
+    'zone', 'mark',
 }
+MARKS = {'ok', 'ko', 'half', 'ask', 'score'}
 PAGE_PROPS = {'title', 'background', 'background_image'}
 MAX_OPS_PER_BATCH = 200
 MAX_OBJECT_BYTES = 300 * 1024
@@ -85,6 +92,19 @@ def _check_object(obj):
         raise OpError('invalid', 'Image invalide : PNG, JPEG ou WebP uniquement.')
     if obj['type'] == 'math' and FORBIDDEN_LATEX.search(str(obj.get('latex', ''))):
         raise OpError('invalid', 'Commande LaTeX non autorisée.')
+    if obj['type'] == 'zone':
+        if len(str(obj.get('label', ''))) > 30 or not _number_between(obj.get('points', 0), 0, 100) \
+                or not _number_between(obj.get('width'), 10, 20000) or not _number_between(obj.get('height'), 10, 20000):
+            raise OpError('invalid', 'Zone de réponse invalide.')
+    if obj['type'] == 'mark':
+        if obj.get('mark') not in MARKS or not _number_between(obj.get('value', 0), 0, 100) \
+                or not _number_between(obj.get('max', 0), 0, 100) \
+                or (obj.get('zone') is not None and not isinstance(obj.get('zone'), str)):
+            raise OpError('invalid', 'Marque de correction invalide.')
+
+
+def _number_between(value, low, high):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and low <= value <= high
 
 
 def check_background_image(value):
@@ -124,11 +144,21 @@ def document_state(document):
     }
 
 
+def strip_correction(pages):
+    """Pages sans les objets de correction (copie rendue, pas encore corrigée, vue par l'élève)."""
+    return [{**page, 'objects': {oid: obj for oid, obj in page['objects'].items() if not obj.get('_corr')}}
+            for page in pages]
+
+
 class _Batch:
     def __init__(self, document, user, level):
         self.document = document
         self.user = user
         self.level = level
+        # Copie d'élève : règles d'appartenance strictes (l'administrateur garde tous les droits).
+        self.copy_rules = bool(document.submission_status) and not (user.is_staff or user.is_superuser)
+        self.is_student = document.owner_id == user.pk
+        self._subject_pages = None
         self.pages = list(document.pages.order_by('position', 'id'))
         self.changed = {}  # id(page) -> page (pages pas encore enregistrées : pas de clé)
         self.created = []
@@ -145,8 +175,32 @@ class _Batch:
             raise OpError('forbidden', 'Action non autorisée.')
 
     def owns(self, obj):
+        # Copie : on ne touche qu'à ses objets ; le sujet (ni de l'élève ni de la correction) reste fixe.
+        if self.copy_rules and (obj.get('_by') != self.user.pk or not (self.is_student or obj.get('_corr'))):
+            if obj.get('_corr'):
+                raise OpError('forbidden', 'La correction du professeur ne peut pas être modifiée.')
+            if self.is_student:
+                raise OpError('forbidden', 'Cet élément fait partie du sujet : il ne peut pas être modifié.')
+            if obj.get('_by') == self.document.owner_id:
+                raise OpError('forbidden', 'Le travail de l’élève ne peut pas être modifié : ajoutez votre correction.')
+            raise OpError('forbidden', 'Le sujet ne se modifie pas sur la copie d’un élève.')
         if self.level != 'manage' and obj.get('_by') != self.user.pk:
             raise OpError('forbidden', 'Cet objet appartient à quelqu’un d’autre.')
+
+    def subject_pages(self):
+        if self._subject_pages is None:
+            source = self.document.source
+            self._subject_pages = set(source.pages.values_list('uid', flat=True)) if source else set()
+        return self._subject_pages
+
+    def page_editable(self, page):
+        """Copie : l'élève gère seulement les pages qu'il a ajoutées ; le professeur aucune."""
+        if not self.copy_rules:
+            return
+        if not self.is_student:
+            raise OpError('forbidden', 'Les pages de la copie de l’élève ne peuvent pas être modifiées.')
+        if page.uid in self.subject_pages():
+            raise OpError('forbidden', 'Les pages du sujet ne peuvent être ni modifiées ni supprimées.')
 
     def renumber(self):
         for index, page in enumerate(self.pages):
@@ -168,7 +222,13 @@ class _Batch:
             raise OpError('too_large', 'Trop d’objets sur cette page.')
         obj = {k: v for k, v in obj.items() if not k.startswith('_')}
         _check_object(obj)
+        if self.copy_rules and obj['type'] == 'zone':
+            raise OpError('forbidden', 'Les zones de réponse se placent sur le sujet, pas sur une copie.')
+        if obj['type'] == 'mark' and (not self.document.submission_status or (self.copy_rules and self.is_student)):
+            raise OpError('forbidden', 'Les marques de correction se placent sur une copie rendue.')
         obj.update({'_by': self.user.pk, '_rev': revision})
+        if self.copy_rules and not self.is_student:
+            obj['_corr'] = True
         page.content[oid] = obj
         self.changed[id(page)] = page
         return {'page': page.uid, 'object': obj}, page.uid, oid
@@ -234,6 +294,7 @@ class _Batch:
     def page_update(self, op, revision):
         self.need('manage')
         page = self.page(_require_id(op.get('page'), 'page'))
+        self.page_editable(page)
         props = op.get('props')
         if not isinstance(props, dict) or not props or set(props) - PAGE_PROPS:
             raise OpError('invalid', 'Modification de page invalide.')
@@ -264,6 +325,7 @@ class _Batch:
     def page_delete(self, op, revision):
         self.need('manage')
         page = self.page(_require_id(op.get('page'), 'page'))
+        self.page_editable(page)
         if len(self.pages) <= 1:
             raise OpError('invalid', 'Le document doit garder au moins une page.')
         self.pages.remove(page)

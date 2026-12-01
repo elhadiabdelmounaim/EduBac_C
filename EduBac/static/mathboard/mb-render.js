@@ -17,7 +17,7 @@
   var TYPE_MAP = { IText: 'i-text', Textbox: 'textbox', FabricImage: 'image', Image: 'image', Rect: 'rect',
     Circle: 'circle', Ellipse: 'ellipse', Triangle: 'triangle', Line: 'line', Polyline: 'polyline',
     Polygon: 'polygon', Path: 'path', Group: 'group', Text: 'text' };
-  var SPECIAL = { math: true, geometry: true };
+  var SPECIAL = { math: true, geometry: true, zone: true, mark: true };
   var GEOMETRY_PROPS = ['left', 'top', 'scaleX', 'scaleY', 'angle', 'flipX', 'flipY', 'opacity'];
 
   function svgDataUrl(svg) {
@@ -310,9 +310,51 @@
     }
   }
 
+  /* ---------------- Travail à rendre : zone de réponse, marque de correction ---------------- */
+  function xml(text) {
+    return String(text == null ? '' : text).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+  function decimal(value) { return String(Math.round((Number(value) || 0) * 100) / 100).replace('.', ','); }
+  function zoneTitle(model) {
+    var points = Number(model.points) || 0;
+    return [model.label || '', points ? decimal(points) + (points > 1 ? ' pts' : ' pt') : ''].filter(Boolean).join(' · ');
+  }
+  function zoneSvg(model) {
+    var w = Math.max(10, Math.round(model.width || 200)), h = Math.max(10, Math.round(model.height || 80));
+    var title = zoneTitle(model), tagW = title ? Math.round(title.length * 7.4 + 16) : 0;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+      '<rect x="1" y="1" width="' + (w - 2) + '" height="' + (h - 2) + '" rx="6" fill="rgba(36,86,179,0.04)" stroke="#2456b3" stroke-width="1.5" stroke-dasharray="7 5"/>' +
+      (title ? '<rect x="1" y="1" width="' + Math.min(tagW, w - 2) + '" height="22" rx="6" fill="#2456b3"/>' +
+        '<text x="8" y="16" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#ffffff">' + xml(title) + '</text>' : '') +
+      '</svg>';
+    return Promise.resolve({ svg: svg, width: w, height: h });
+  }
+  var MARK_STYLE = {
+    ok: { color: '#2b8a3e', text: '✓' }, ko: { color: '#e03131', text: '✗' },
+    half: { color: '#e8590c', text: '½' }, ask: { color: '#e8590c', text: '?' },
+  };
+  function markSvg(model) {
+    var svg, w, h;
+    if (model.mark === 'score') {
+      var text = decimal(model.value) + (model.max ? ' / ' + decimal(model.max) : ' pt');
+      w = Math.round(text.length * 10.5 + 22); h = 30;
+      svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><rect x="1" y="1" width="' + (w - 2) + '" height="' + (h - 2) +
+        '" rx="14" fill="#fff5f5" stroke="#e03131" stroke-width="2"/><text x="' + (w / 2) + '" y="21" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#c92a2a">' +
+        xml(text) + '</text></svg>';
+    } else {
+      var style = MARK_STYLE[model.mark] || MARK_STYLE.ask;
+      w = h = 40;
+      svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><text x="20" y="31" text-anchor="middle" font-family="system-ui, sans-serif" font-size="32" font-weight="700" fill="' +
+        style.color + '">' + style.text + '</text></svg>';
+    }
+    return Promise.resolve({ svg: svg, width: w, height: h });
+  }
+
   /* ---------------- Modèle ↔ Fabric ---------------- */
   function renderSpecial(model) {
     if (model.type === 'math') return latexToSvg(model.latex || '', model.color, model.fontSize);
+    if (model.type === 'zone') return zoneSvg(model);
+    if (model.type === 'mark') return markSvg(model);
     return geometryToSvg(model);
   }
 
@@ -349,6 +391,11 @@
     if (obj.mb && SPECIAL[obj.mb.type]) {
       var model = Object.assign({ id: obj.id, z: obj.z || 0 }, obj.mb);
       GEOMETRY_PROPS.forEach(function (k) { model[k] = obj[k]; });
+      if (model.type === 'zone') {
+        model.width = Math.max(10, Math.round((obj.mb.width || obj.width) * (obj.scaleX || 1)));
+        model.height = Math.max(10, Math.round((obj.mb.height || obj.height) * (obj.scaleY || 1)));
+        model.scaleX = 1; model.scaleY = 1;
+      }
       return round(model);
     }
     var data = obj.toObject(['id', 'z']);
@@ -367,6 +414,6 @@
   MB.Render = {
     mathjax: mathjax, latexToSvg: latexToSvg, vartableLatex: vartableLatex, buildGeometry: buildGeometry,
     boardAttributes: boardAttributes, geometryToSvg: geometryToSvg, toFabric: toFabric, fromFabric: fromFabric,
-    svgDataUrl: svgDataUrl, SPECIAL: SPECIAL, TYPE_MAP: TYPE_MAP,
+    svgDataUrl: svgDataUrl, SPECIAL: SPECIAL, TYPE_MAP: TYPE_MAP, decimal: decimal,
   };
 })(window);
