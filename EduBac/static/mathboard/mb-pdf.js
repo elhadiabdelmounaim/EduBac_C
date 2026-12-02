@@ -11,7 +11,8 @@
   var MB = root.MB = root.MB || {};
   var $ = function (id) { return document.getElementById(id); };
   var config = JSON.parse($('mbConfig').textContent);
-  var MAX_PAGES = 20, MAX_BYTES = 20 * 1024 * 1024;
+  var MAX_PAGES = 40, MAX_BYTES = 30 * 1024 * 1024;
+  var PRESENTATION = /\.(pptx?|ppsx?|odp)$/i;
   var PAGE_SIDE = 2400;            // pixels, côté le plus long d'une page importée
   var SCENE_A4 = 1000 / 595.28;    // une page A4 portrait mesure 1000 unités de large
   var board, pdfjs = null, current = null;
@@ -30,17 +31,54 @@
     });
   }
 
-  function openPdf(file) {
+  /* PowerPoint : converti en PDF par le serveur (LibreOffice), puis ouvert comme un PDF. */
+  function openFile(file) {
     if (!file) return;
-    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('Choisissez un fichier PDF.', 'error'); return; }
-    if (file.size > MAX_BYTES) { toast('PDF trop lourd (20 Mo au maximum).', 'error'); return; }
+    if (!PRESENTATION.test(file.name)) { openPdf(file); return; }
+    showDialog(file.name);
+    if (!config.presentations) {
+      $('mbPdfStatus').innerHTML = '<strong>Les présentations ne peuvent pas être converties sur ce serveur.</strong> ' +
+        'Dans PowerPoint : <em>Fichier → Enregistrer sous → PDF</em> (ou <em>Exporter → PDF</em>), puis ouvrez ce PDF ici.';
+      return;
+    }
+    if (file.size > MAX_BYTES) { $('mbPdfStatus').textContent = 'Présentation trop lourde (30 Mo au maximum).'; return; }
+    $('mbPdfStatus').textContent = 'Conversion de la présentation… (jusqu’à une minute)';
+    var form = new FormData();
+    form.append('fichier', file, file.name);
+    fetch(config.urls.convert, { method: 'POST', credentials: 'same-origin', body: form,
+      headers: { 'X-CSRFToken': csrf(), Accept: 'application/pdf, application/json' } })
+      .then(function (r) {
+        if (r.ok) return r.blob();
+        return r.json().catch(function () { return {}; }).then(function (data) {
+          throw new Error(data.detail || (r.status === 429 ? 'Trop de conversions : réessayez dans un moment.' : 'Conversion impossible.'));
+        });
+      })
+      .then(function (blob) {
+        if (!$('mbPdfDialog').open) return;
+        openPdf(new File([blob], file.name.replace(PRESENTATION, '.pdf'), { type: 'application/pdf' }), file.name);
+      })
+      .catch(function (error) { $('mbPdfStatus').textContent = error.message; });
+  }
+
+  function showDialog(name) {
     var dialog = $('mbPdfDialog');
-    $('mbPdfName').textContent = file.name;
+    $('mbPdfName').textContent = name;
     $('mbPdfPages').innerHTML = '';
     $('mbPdfImport').disabled = true;
-    $('mbPdfStatus').textContent = 'Lecture du PDF…';
+    $('mbPdfImport').textContent = 'Importer';
     if (!dialog.open) dialog.showModal();
     if (current) { current.destroy(); current = null; }
+  }
+
+  function openPdf(file, shownName) {
+    if (!file) return;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+      toast('Choisissez un PDF ou une présentation PowerPoint.', 'error');
+      return;
+    }
+    if (file.size > MAX_BYTES) { toast('PDF trop lourd (30 Mo au maximum).', 'error'); return; }
+    showDialog(shownName || file.name);
+    $('mbPdfStatus').textContent = 'Lecture du PDF…';
     Promise.all([loadPdfjs(), file.arrayBuffer()]).then(function (res) {
       // isEvalSupported : jamais de code construit à partir du fichier (PDF piégés).
       return res[0].getDocument({ data: new Uint8Array(res[1]), isEvalSupported: false }).promise;
@@ -73,12 +111,14 @@
       box.addEventListener('change', updateCount);
       var caption = document.createElement('span');
       caption.appendChild(box);
-      caption.appendChild(document.createTextNode('Page ' + number));
+      caption.appendChild(document.createTextNode((isSlides() ? 'Diapositive ' : 'Page ') + number));
       label.appendChild(canvas); label.appendChild(caption);
       $('mbPdfPages').appendChild(label);
       return page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
     });
   }
+
+  function isSlides() { return PRESENTATION.test($('mbPdfName').textContent); }
 
   function chosen() {
     return Array.prototype.map.call($('mbPdfPages').querySelectorAll('input:checked'), function (b) { return Number(b.value); });
@@ -110,7 +150,7 @@
         return r.json().catch(function () { return {}; }).then(function (data) {
           if (!r.ok) throw new Error(data.detail || 'Envoi de la page ' + number + ' impossible.');
           return { src: data.src, width: Math.round(base.width * SCENE_A4 * 100) / 100,
-                   height: Math.round(base.height * SCENE_A4 * 100) / 100, title: 'Page ' + number };
+                   height: Math.round(base.height * SCENE_A4 * 100) / 100, title: (isSlides() ? 'Diapo ' : 'Page ') + number };
         });
       });
     });
@@ -132,6 +172,7 @@
       $('mbPdfDialog').close();
       return board.addImagePages(done);
     }).then(function () {
+      if (done.length > 1 && MB.Slides) MB.Slides.open();
       toast(done.length + ' page' + (done.length > 1 ? 's' : '') + ' ajoutée' + (done.length > 1 ? 's' : '') +
         ' : écrivez directement dessus.');
     }).catch(function (error) {
@@ -289,7 +330,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     board = MB.board;
     $('mbImportPdf').addEventListener('click', function () { $('mbPdfFile').click(); });
-    $('mbPdfFile').addEventListener('change', function () { openPdf(this.files[0]); this.value = ''; });
+    $('mbPdfFile').addEventListener('change', function () { openFile(this.files[0]); this.value = ''; });
     $('mbPdfAll').addEventListener('click', function () {
       $('mbPdfPages').querySelectorAll('input').forEach(function (b) { b.checked = true; }); updateCount();
     });

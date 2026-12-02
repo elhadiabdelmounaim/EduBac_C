@@ -507,8 +507,12 @@
   Board.prototype.fitPageWidth = function () {
     var page = this.page(), image = page && page.background_image;
     if (!image || !image.src) return;
-    var zoom = Math.min(4, Math.max(0.1, (this.canvas.width - 32) / image.width));
-    this.canvas.setViewportTransform([zoom, 0, 0, zoom, (this.canvas.width - image.width * zoom) / 2, 16]);
+    var zoom = (this.canvas.width - 32) / image.width, top = 16;
+    // Diapositive (paysage) : la page entière, centrée ; page de cahier (portrait) : toute la largeur.
+    if (image.width > image.height) zoom = Math.min(zoom, (this.canvas.height - 32) / image.height);
+    zoom = Math.min(4, Math.max(0.1, zoom));
+    if (image.width > image.height) top = Math.max(16, (this.canvas.height - image.height * zoom) / 2);
+    this.canvas.setViewportTransform([zoom, 0, 0, zoom, (this.canvas.width - image.width * zoom) / 2, top]);
     this.ui.zoom(zoom);
     this.canvas.requestRenderAll();
   };

@@ -71,7 +71,8 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
     'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
     'DEFAULT_THROTTLE_RATES': {'mathboard_ops': '600/min', 'mathboard_calc': '40/min', 'mathboard_ai': '30/hour',
-                               'mathboard_upload': '30/min', 'mathboard_recognition': '120/hour', 'client_errors': '20/min'},
+                               'mathboard_upload': '30/min', 'mathboard_convert': '20/hour',
+                               'mathboard_recognition': '120/hour', 'client_errors': '20/min'},
     'UNAUTHENTICATED_USER': None,
 }
 

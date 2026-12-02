@@ -262,6 +262,26 @@ class ImageUploadView(APIView):
                         status=status.HTTP_201_CREATED)
 
 
+class ConvertView(APIView):
+    """Présentation PowerPoint → PDF (LibreOffice sur le serveur), ouvert ensuite comme un PDF."""
+    parser_classes = (MultiPartParser,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = 'mathboard_convert'
+
+    def post(self, request, pk):
+        from django.http import HttpResponse
+        from . import convert
+        _document(request, pk, 'edit')
+        upload = request.FILES.get('fichier')
+        if upload is None:
+            raise ValidationError({'detail': 'Aucune présentation reçue.'})
+        try:
+            pdf = convert.to_pdf(upload)
+        except convert.ConversionError as exc:
+            raise ValidationError({'detail': str(exc)})
+        return HttpResponse(pdf, content_type='application/pdf')
+
+
 class RecognitionView(APIView):
     """Tracés manuscrits → texte ou formule LaTeX (moteur spécialisé, sans IA générative)."""
     throttle_classes = (ScopedRateThrottle,)

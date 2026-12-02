@@ -171,3 +171,27 @@ main:has(.mb-app) { padding: 0 !important; }
 .mb-copy-nav { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-inline-start: .5rem; }
 .mb-work-total-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px;
   border-radius: 10px; background: var(--mb-paper); font-weight: 600; }
+
+/* Panneau « Diapositives » : vignettes des pages, à gauche du tableau. */
+.mb-body { grid-template-columns: auto auto 1fr auto; }
+.mb-body > .mb-tools { grid-column: 1; grid-row: 1; }
+.mb-body > .mb-slides { grid-column: 2; grid-row: 1; }
+.mb-body > .mb-stage { grid-column: 3; grid-row: 1; }
+.mb-body > .mb-side { grid-column: 4; grid-row: 1; }
+.mb-slides { display: flex; flex-direction: column; width: 190px; min-height: 0; border-right: 1px solid var(--mb-line); background: var(--mb-surface); }
+.mb-slides[hidden] { display: none; }
+.mb-slides-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px 12px; }
+.mb-slides-head h2 { margin: 0; font-size: .95rem; }
+.mb-slides-nav { display: flex; gap: 4px; padding: 0 8px 6px; }
+.mb-slides-list { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 10px 12px; overflow-y: auto; }
+.mb-slide { display: flex; flex-direction: column; gap: 4px; padding: 4px; border: 2px solid transparent; border-radius: 10px; background: none; color: var(--mb-ink); text-align: start; }
+.mb-slide:hover { background: var(--mb-paper); }
+.mb-slide.is-active { border-color: var(--mb-accent); background: var(--mb-paper); }
+.mb-slide-frame { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--mb-line); border-radius: 6px; background: #fff; }
+.mb-slide-frame img { width: 100%; height: 100%; object-fit: contain; }
+.mb-slide-frame.is-blank { color: var(--mb-muted); font-size: 1.4rem; }
+.mb-slide-ink { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e03131; color: #fff; font-size: .62rem; }
+.mb-slide-caption { overflow: hidden; font-size: .75rem; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 767.98px) {
+  .mb-body > .mb-slides { position: absolute; left: 52px; top: 0; bottom: 0; z-index: 9; width: 160px; box-shadow: 8px 0 24px rgba(0, 0, 0, .12); }
+}
