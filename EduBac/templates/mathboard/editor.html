@@ -224,7 +224,25 @@
   <form method="dialog" class="mb-dialog-body">
     <h2 id="mbGeoTitle">Figure et courbe</h2>
     <div class="mb-geo">
-      <div id="mbGeoBoard" class="jxgbox mb-geo-board"></div>
+      <div class="mb-geo-main">
+        <div class="mb-geo-bar">
+          <div id="mbGeoTools" class="mb-geo-tools" role="toolbar" aria-label="Outils de construction"></div>
+          <div class="mb-geo-extra">
+            <label class="visually-hidden" for="mbGeoColor">Couleur pour l’outil Couleur</label>
+            <select id="mbGeoColor" class="form-select form-select-sm" title="Couleur appliquée par l’outil Couleur">
+              <option value="défaut">Couleur par défaut</option>
+              <option value="rouge">Rouge</option><option value="bleu">Bleu</option><option value="vert">Vert</option>
+              <option value="orange">Orange</option><option value="violet">Violet</option><option value="rose">Rose</option>
+              <option value="cyan">Cyan</option><option value="marron">Marron</option><option value="gris">Gris</option><option value="noir">Noir</option>
+            </select>
+            <button type="button" class="mb-geo-tool" id="mbGeoUndo" title="Annuler la dernière construction (Ctrl+Z)" aria-label="Annuler la dernière construction" disabled>
+              <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <p id="mbGeoHint" class="mb-geo-hint" aria-live="polite"></p>
+        <div id="mbGeoAsk" class="mb-geo-ask mb-row" hidden></div>
+        <div id="mbGeoBoard" class="jxgbox mb-geo-board"></div>
+      </div>
       <div class="mb-geo-side">
         <label for="mbGeoScript" class="small fw-semibold">Construction (une commande par ligne)</label>
         <textarea id="mbGeoScript" class="form-control font-monospace" rows="10" spellcheck="false"></textarea>
@@ -245,7 +263,7 @@
           <button type="button" class="mb-btn" id="mbGeoAsym">Asymptotes (SymPy)</button>
           <button type="button" class="mb-btn" id="mbGeoVar">Tableau de variations</button>
         </div>
-        <p class="mb-muted small">Les points se déplacent à la souris ; la construction suit.</p>
+        <p class="mb-muted small">Choisissez un outil au-dessus de la figure, puis cliquez : chaque construction s’écrit ici. Avec « Déplacer », les points se déplacent et la construction suit. Échap annule.</p>
       </div>
     </div>
     <p class="mb-error" id="mbGeoError"></p>
@@ -493,6 +511,7 @@
 <script src="{% asset 'mathboard/mb-render.js' %}"></script>
 <script src="{% asset 'mathboard/mb-board.js' %}"></script>
 <script src="{% asset 'mathboard/mb-panels.js' %}"></script>
+<script src="{% asset 'mathboard/mb-geotools.js' %}"></script>
 <script src="{% asset 'mathboard/mb-class.js' %}"></script>
 <script src="{% asset 'mathboard/mb-ink.js' %}"></script>
 <script src="{% asset 'mathboard/mb-pdf.js' %}"></script>

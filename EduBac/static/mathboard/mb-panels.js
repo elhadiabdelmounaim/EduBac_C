@@ -244,20 +244,21 @@
     if (geoBoard) JXG.JSXGraph.freeBoard(geoBoard);
     JXG.Options.text.display = 'internal';
     geoBoard = JXG.JSXGraph.initBoard('mbGeoBoard', R.boardAttributes(view, true));
-    var script = $('mbGeoScript').value;
-    var result = R.buildGeometry(geoBoard, script, { interactive: true });
+    var script = $('mbGeoScript').value, tools = MB.GeoTools;
+    var result = R.buildGeometry(geoBoard, script, tools ? tools.buildOptions() : { interactive: true });
     $('mbGeoErrors').innerHTML = result.errors.map(function (e) { return '<li>Ligne ' + e.line + ' : ' + esc(e.message) + '</li>'; }).join('');
-    Object.keys(result.objects).forEach(function (name) {
-      var obj = result.objects[name];
-      if (obj.mbKind !== 'point' || obj.mbLine === undefined || obj.elType !== 'point') return;
-      obj.on('up', function () {
+    // Point, point sur objet, curseur déplacés : la ligne de la construction est réécrite.
+    result.rewrites.forEach(function (r) {
+      r.el.on('up', function () {
+        if (tools && tools.tool() !== 'move') return;
         var lines = $('mbGeoScript').value.split('\n');
-        var fmt = function (v) { return String(Math.round(v * 10) / 10); };
-        var suffix = (/\[[^\]]*\]\s*$/.exec(lines[obj.mbLine]) || [''])[0];
-        lines[obj.mbLine] = name + ' = (' + fmt(obj.X()) + ', ' + fmt(obj.Y()) + ')' + (suffix ? ' ' + suffix : '');
+        if (lines[r.line] === undefined) return;
+        var suffix = (/\[[^\]]*\]\s*$/.exec(lines[r.line]) || [''])[0];
+        lines[r.line] = r.text(r.el) + (suffix ? ' ' + suffix : '');
         $('mbGeoScript').value = lines.join('\n');
       });
     });
+    if (tools) tools.attach(geoBoard, result);
   }
   function openGeometry(b, model) {
     geoEditing = model || null;
@@ -266,6 +267,7 @@
     $('mbGeoXmin').value = view.xmin; $('mbGeoXmax').value = view.xmax; $('mbGeoYmin').value = view.ymin; $('mbGeoYmax').value = view.ymax;
     $('mbGeoAxes').checked = view.axes !== false; $('mbGeoGrid').checked = view.grid !== false;
     $('mbGeoSave').textContent = model ? 'Mettre à jour' : 'Insérer';
+    if (MB.GeoTools) MB.GeoTools.reset();
     $('mbGeoDialog').showModal();
     setTimeout(geoRebuild, 30);
   }
@@ -630,7 +632,7 @@
     $('mbImageFile').addEventListener('change', function () { importImage(this.files[0]); this.value = ''; });
   }
 
-  MB.Panels = { openMath: openMath, openGeometry: openGeometry, api: api };
+  MB.Panels = { openMath: openMath, openGeometry: openGeometry, api: api, geoRebuild: function () { geoRebuild(); } };
 
   /* Hauteur exacte de l'éditeur : sous la barre du site, au-dessus de la navigation mobile. */
   function fitApp() {

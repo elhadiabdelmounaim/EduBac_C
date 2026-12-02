@@ -1,0 +1,194 @@
+/* =========================================================================
+   EduBac — forme du thème par défaut « EduBac » (sauge et or).
+   Les couleurs sont dans tokens.css ; ici seulement la forme, et seulement
+   sans data-palette : les autres thèmes gardent leur apparence.
+
+   - barre du haut fondue dans la page ;
+   - barre latérale sauge : profil en haut, libellés en capitales,
+     onglet actif clair collé au contenu (coins inversés) ;
+   - cartes blanches arrondies sans bordure, champs en pilule ;
+   - bouton principal or à texte foncé.
+   Le bloc profil de la barre latérale vaut pour tous les thèmes.
+   ========================================================================= */
+
+/* ---------- Bloc profil (tous les thèmes) ---------- */
+.sidebar-profil {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 22px 12px 18px;
+    text-align: center;
+    color: var(--side-ink);
+    text-decoration: none;
+}
+.sidebar-profil:hover { color: var(--side-ink); }
+.sidebar-profil-avatar {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--nb-teal-soft);
+    color: var(--nb-navy);
+    font-size: 1.5rem;
+    font-weight: 700;
+    box-shadow: 0 0 0 3px var(--gold, var(--nb-teal));
+    transition: transform .2s ease;
+}
+.sidebar-profil:hover .sidebar-profil-avatar { transform: scale(1.04); }
+.sidebar-profil-nom {
+    margin-top: 6px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.sidebar-profil-role { color: var(--side-muted); font-size: .68rem; }
+.sidebar-profil-badge {
+    padding: 1px 10px;
+    border-radius: 999px;
+    background: var(--nb-teal-soft);
+    color: var(--nb-teal);
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+html:not([data-palette]) .sidebar-profil-avatar { background: #f3efe3; color: #4d6656; }
+html:not([data-palette]) .sidebar-profil-badge { background: rgba(214, 169, 44, .18); color: var(--side-section); }
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-profil-avatar { transition: none; }
+}
+
+/* ---------- Barre du haut fondue dans la page ---------- */
+html:not([data-palette]) body .edubac-navbar {
+    background: var(--frame-bg) !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+}
+html:not([data-palette]) body .edubac-navbar .navbar-search input {
+    border-radius: 999px !important;
+    border: 0 !important;
+    background: var(--frame-search) !important;
+    box-shadow: 0 2px 10px rgba(37, 50, 43, .05);
+}
+
+html:not([data-palette]) body .edubac-navbar .user-avatar {
+    background: var(--gold) !important;
+    color: var(--gold-ink) !important;
+}
+
+/* ---------- Barre latérale ---------- */
+html:not([data-palette]) body .edubac-sidebar {
+    background: var(--side-bg) !important;
+    border-right: 0 !important;
+    padding-right: 0 !important;
+}
+html:not([data-palette]) body .edubac-sidebar .sidebar-nav { padding-right: 0 !important; }
+html:not([data-palette]) body .edubac-sidebar .sidebar-nav .nav-link {
+    position: relative;
+    margin-right: 0 !important;
+    padding-top: .62rem;
+    padding-bottom: .62rem;
+    border-radius: 999px 0 0 999px !important;
+    font-size: .72rem !important;
+    font-weight: 600 !important;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+html:not([data-palette]) body .edubac-sidebar .sidebar-nav .nav-link i { font-size: .95rem; }
+html:not([data-palette]) body .edubac-sidebar .sidebar-nav .nav-link.active {
+    background: var(--side-active-bg) !important;
+    color: var(--side-active-ink) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+/* Coins inversés au-dessus et au-dessous de l'onglet actif */
+html:not([data-palette]) body .edubac-sidebar .sidebar-nav .nav-link.active::before,
+html:not([data-palette]) body .edubac-sidebar .sidebar-nav .nav-link.active::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    background: transparent;
+    pointer-events: none;
+}
+html:not([data-palette]) body .edubac-sidebar .sidebar-nav .nav-link.active::before {
+    top: -18px;
+    border-bottom-right-radius: 18px;
+    box-shadow: 6px 6px 0 6px var(--side-active-bg);
+}
+html:not([data-palette]) body .edubac-sidebar .sidebar-nav .nav-link.active::after {
+    bottom: -18px;
+    border-top-right-radius: 18px;
+    box-shadow: 6px -6px 0 6px var(--side-active-bg);
+}
+html:not([data-palette]) body .edubac-sidebar .sidebar-nav .nav-section {
+    color: var(--side-section) !important;
+    font-size: .62rem !important;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+/* ---------- Cartes, champs ---------- */
+html:not([data-palette]) body main .card,
+html:not([data-palette]) body main .dash-stat {
+    background: var(--nb-surface) !important;
+    border: 0 !important;
+    border-radius: 18px !important;
+    box-shadow: var(--nb-shadow) !important;
+}
+html:not([data-palette]) body main .card-header,
+html:not([data-palette]) body main .dash-stat-label {
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--nb-muted) !important;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+html:not([data-palette]) body main .form-control,
+html:not([data-palette]) body main .form-select {
+    background-color: var(--field-bg) !important;
+    border: 0 !important;
+}
+html:not([data-palette]) body main .form-control:not(textarea):not(.input-group > *),
+html:not([data-palette]) body main .form-select:not([multiple]):not([size]):not(.input-group > *) {
+    border-radius: 999px !important;
+}
+html:not([data-palette]) body main textarea.form-control,
+html:not([data-palette]) body main .form-select[multiple] { border-radius: 16px !important; }
+
+/* ---------- Boutons ---------- */
+html:not([data-palette]) body .btn-edubac,
+html:not([data-palette]) body .btn-primary,
+html:not([data-palette]) body .btn-accent {
+    background: var(--gold) !important;
+    border-color: var(--gold) !important;
+    color: var(--gold-ink) !important;
+    border-radius: 999px !important;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+html:not([data-palette]) body .btn-edubac:hover,
+html:not([data-palette]) body .btn-primary:hover,
+html:not([data-palette]) body .btn-accent:hover {
+    background: var(--gold-hover) !important;
+    border-color: var(--gold-hover) !important;
+}
+html:not([data-palette]) body .btn-outline-primary,
+html:not([data-palette]) body .btn-outline-secondary { border-radius: 999px !important; }
+html:not([data-palette]) body .nav-pills .nav-link.active {
+    background: var(--accent-solid) !important;
+    color: var(--accent-on) !important;
+    border-radius: 999px;
+}

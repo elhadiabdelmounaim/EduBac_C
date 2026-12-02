@@ -1,0 +1,6 @@
+<a class="sidebar-profil" href="{% url 'accounts:profile' %}" aria-label="Mon profil : {{ nom }}">
+    <span class="sidebar-profil-avatar" aria-hidden="true">{{ initiale }}</span>
+    <span class="sidebar-profil-nom">{{ nom }}</span>
+    <span class="sidebar-profil-role">{{ role }}</span>
+    {% if etiquette %}<span class="sidebar-profil-badge">{{ etiquette }}</span>{% endif %}
+</a>

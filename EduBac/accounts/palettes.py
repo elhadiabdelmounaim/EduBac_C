@@ -5,8 +5,8 @@ Le thème se combine avec le mode clair / sombre. Code vide = Classique.
 
 PALETTES = [
     # Les codes « tableau », « ardoise », « cahier » sont gardés pour les choix déjà enregistrés.
-    {'code': '', 'nom': 'Bleu EduBac', 'description': 'Bleu calme, touche orange',
-     'apercu': ['#ffffff', '#ffffff', '#2456b3', '#f5f7fb']},
+    {'code': '', 'nom': 'EduBac', 'description': 'Barre latérale sauge, touche or',
+     'apercu': ['#e9edea', '#4d6656', '#d6a92c', '#ffffff']},
     {'code': 'tableau', 'nom': 'Sauge', 'description': 'Vert-gris reposant, touche miel',
      'apercu': ['#ffffff', '#ffffff', '#2f7356', '#f4f7f5']},
     {'code': 'ardoise', 'nom': 'Océan', 'description': 'Bleu-vert profond, touche cuivre',

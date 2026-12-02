@@ -1,3 +1,4 @@
+{% load profil_tags %}
 <aside class="edubac-sidebar" id="edubacSidebar">
     <div class="sidebar-header d-flex align-items-center justify-content-between d-lg-none">
         <span class="fw-semibold text-white">Menu</span>
@@ -5,6 +6,7 @@
             <i class="bi bi-x-lg"></i>
         </button>
     </div>
+    {% sidebar_profil user %}
     <nav class="sidebar-nav">
         <ul class="nav flex-column">
             <li class="nav-item">

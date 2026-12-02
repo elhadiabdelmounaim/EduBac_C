@@ -4,7 +4,7 @@
    Deux réglages indépendants, posés sur <html> :
    - data-theme="dark"        : mode sombre (sinon mode clair) ;
    - data-palette="…"         : thème de couleurs choisi par l'utilisateur
-     (classique par défaut, tableau = Sauge, ardoise = Océan, cahier = Sable,
+     (classique = « EduBac » sauge et or par défaut, tableau = Sauge, ardoise = Océan, cahier = Sable,
      contraste). Les codes restent ceux d'origine pour les choix enregistrés.
 
    Règle commune : cadre clair d'une seule teinte, un accent calme par thème,
@@ -119,6 +119,98 @@ html[data-theme="dark"] {
     --edubac-teal-light: #a9c5ff;
     --edubac-green: #8fd0a0;
     --edubac-cream: #54452e;
+}
+
+/* ---------- Thème par défaut « EduBac » : barre latérale sauge, touche or ----------
+   (palette sans data-palette). Posé par-dessus les jetons ci-dessus pour que les
+   autres thèmes, qui ne redéfinissent pas --side-*, gardent leur cadre clair.
+   Contrastes : texte 11,3:1 ; liens de la barre 5,6:1 ; titres de section 4,7:1 ;
+   texte du bouton or 7:1 ; onglet actif 8,8:1. */
+html:not([data-palette]) {
+    --accent-deep: #3f5a4c;
+    --nb-paper: #e9edea;
+    --nb-surface: #ffffff;
+    --nb-ink: #25322b;
+    --nb-muted: #637068;
+    --nb-line: #dde4df;
+    --nb-teal: #3f5a4c;
+    --nb-teal-soft: #e2ebe5;
+    --nb-navy: #2f4538;
+    --accent-solid: #3f5a4c;
+    --accent-solid-hover: #334a3e;
+    --accent-on: #ffffff;
+    --nb-ochre: #a87a12;
+    /* Or : bouton principal (texte foncé), anneau de l'avatar */
+    --gold: #d6a92c;
+    --gold-hover: #c69a1f;
+    --gold-ink: #2b2512;
+    --side-section: #f6dc95;
+    --field-bg: #eef2ef;
+    --frame-bg: #e9edea;
+    --frame-ink: #25322b;
+    --frame-muted: #637068;
+    --frame-hover: #dfe6e1;
+    --frame-line: transparent;
+    --frame-search: #ffffff;
+    --frame-active-bg: #ffffff;
+    --frame-active-ink: #2f4538;
+    --frame-footer-bg: #e9edea;
+    --frame-brand-accent: #a87a12;
+    --phone-bar: #4d6656;
+    --side-bg: #4d6656;
+    --side-ink: #eef3ef;
+    --side-muted: #b8c7bd;
+    --side-hover: rgba(255, 255, 255, .08);
+    --side-line: rgba(255, 255, 255, .12);
+    --side-active-bg: #e9edea;
+    --side-active-ink: #2f4538;
+    --side-active-bar: transparent;
+    --nb-shadow: 0 6px 22px rgba(37, 50, 43, .06);
+    --edubac-teal-light: #577666;
+    --edubac-cream: #f3e6bf;
+}
+
+html:not([data-palette])[data-theme="dark"] {
+    --accent-deep: #34503f;
+    --nb-paper: #131916;
+    --nb-surface: #1b231f;
+    --nb-ink: #e6ede8;
+    --nb-muted: #a5b3aa;
+    --nb-line: #2a352f;
+    --nb-teal: #9cc3ad;
+    --nb-teal-soft: #22312a;
+    --nb-navy: #c3dccd;
+    --accent-solid: #9cc3ad;
+    --accent-solid-hover: #b3d2c0;
+    --accent-on: #131916;
+    --nb-ochre: #e0b84a;
+    --gold: #e0b84a;
+    --gold-hover: #ebc964;
+    --gold-ink: #201a08;
+    --side-section: #e0b84a;
+    --field-bg: #222c26;
+    --frame-bg: #131916;
+    --frame-ink: #e6ede8;
+    --frame-muted: #a5b3aa;
+    --frame-hover: #1f2823;
+    --frame-line: transparent;
+    --frame-search: #1b231f;
+    --frame-active-bg: #22312a;
+    --frame-active-ink: #9cc3ad;
+    --frame-footer-bg: #131916;
+    --frame-brand-accent: #e0b84a;
+    --phone-bar: #1c2621;
+    --side-bg: #1c2621;
+    --side-ink: #e6ede8;
+    --side-muted: #95a69b;
+    --side-hover: rgba(255, 255, 255, .06);
+    --side-line: rgba(255, 255, 255, .08);
+    --side-active-bg: #131916;
+    --side-active-ink: #e0b84a;
+    --side-active-bar: transparent;
+    --nb-shadow: 0 6px 22px rgba(0, 0, 0, .25);
+    --edubac-teal-light: #b3d2c0;
+    --edubac-cream: #4a3f22;
 }
 
 /* ---------- Sauge : vert-gris calme, secondaire miel (code « tableau ») ---------- */

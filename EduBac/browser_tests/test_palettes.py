@@ -31,7 +31,8 @@ class PaletteBrowserTests(StaticLiveServerTestCase):
             page.on('pageerror', lambda e: erreurs.append(str(e)))
             page.goto(self.live_server_url + reverse('accounts:profile'))
             fond = "getComputedStyle(document.querySelector('.edubac-sidebar')).backgroundColor"
-            self.assertEqual(page.evaluate(fond), 'rgb(255, 255, 255)')
+            self.assertEqual(page.evaluate(fond), 'rgb(77, 102, 86)')       # thème EduBac : barre sauge
+            expect(page.locator('.edubac-sidebar .sidebar-profil')).to_contain_text('Élève')
 
             page.locator('#paletteToggle').click()
             page.locator('.palette-menu [data-palette-choix="tableau"]').click()

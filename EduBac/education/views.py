@@ -552,7 +552,7 @@ def _splash_assets():
     files = [
         'vendor/bootstrap/bootstrap.min.css', 'vendor/bootstrap-icons/bootstrap-icons.min.css',
         'css/tokens.css', 'css/edubac.css', 'css/edubac-motion.css', 'css/notebook.css',
-        'css/responsive.css', 'css/ui-refresh.css', 'css/pwa.css',
+        'css/responsive.css', 'css/ui-refresh.css', 'css/theme-edubac.css', 'css/pwa.css',
         'vendor/jquery/jquery-3.7.1.min.js', 'vendor/bootstrap/bootstrap.bundle.min.js',
         'js/edubac-ui.js', 'js/edubac-motion.js', 'js/sidebar.js', 'js/notifications.js', 'js/pwa.js',
         'img/welcome-illustration.svg',

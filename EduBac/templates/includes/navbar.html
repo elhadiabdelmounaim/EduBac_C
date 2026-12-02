@@ -110,7 +110,7 @@
                 <button class="btn btn-link d-flex align-items-center gap-2 p-1 px-2 border-0 text-decoration-none"
                         type="button" data-bs-toggle="dropdown" aria-label="Menu du compte" aria-expanded="false">
                     <span class="user-avatar">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</span>
-                    <span class="d-none d-md-flex flex-column text-start lh-sm">
+                    <span class="d-none d-md-flex d-lg-none flex-column text-start lh-sm">
                         <span class="small fw-semibold">{{ user.get_full_name|default:user.username }}</span>
                         <span class="small opacity-75" style="font-size:.7rem;">{{ user.get_role_display }}</span>
                     </span>
